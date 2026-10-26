@@ -12,7 +12,7 @@
  * @package    NOCC
  * @subpackage Translations
  * @license    http://www.gnu.org/licenses/ GNU General Public License
- * @version    SVN: $Id: fa.php 3233 2026-08-13 12:18:52Z translatewiki $
+ * @version    SVN: $Id: fa.php 3247 2026-10-26 12:03:05Z translatewiki $
  */
 /** Persian (فارسی)
  * 
@@ -111,7 +111,7 @@ $html_filter_to = 'فیلد به';
 $html_filter_cc = 'فیلد روزنوشت';
 $html_filter_from = 'فیلد از';
 $html_filter_change_tip = ' برای تغییر یک فیلتر به سادگی آن را بازنویسی کنید';
-$html_reapply_filters = 'اعمال مجدد همه فیلترها';
+$html_reapply_filters = 'اعمال دوبارهٔ همهٔ فیلترها';
 $html_filter_contains = 'محتویات';
 $html_filter_name = 'نام فیلتر';
 $html_filter_action = 'عمل فیلتر';
