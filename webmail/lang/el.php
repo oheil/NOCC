@@ -12,7 +12,7 @@
  * @package    NOCC
  * @subpackage Translations
  * @license    http://www.gnu.org/licenses/ GNU General Public License
- * @version    SVN: $Id: el.php 3243 2026-10-08 12:03:21Z translatewiki $
+ * @version    SVN: $Id: el.php 3250 2026-11-30 12:03:31Z translatewiki $
  */
 /** Greek (Ελληνικά)
  * 
@@ -171,7 +171,7 @@ $html_cc_label = 'Αντίγραφο προς:';
 $html_bcc_label = 'Κρυφό αντίγραφο προς:';
 $html_nosubject = 'Χωρίς Θέμα';
 $html_send = 'Αποστολή';
-$html_cancel = 'Άκυρο';
+$html_cancel = 'Ακύρωση';
 $html_no_mail = 'Δεν υπάρχουν μηνύματα.';
 $html_logout = 'Έξοδος';
 $html_msg = 'Μήνυμα';

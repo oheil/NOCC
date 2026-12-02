@@ -12,7 +12,7 @@
  * @package    NOCC
  * @subpackage Translations
  * @license    http://www.gnu.org/licenses/ GNU General Public License
- * @version    SVN: $Id: pt-br.php 3047 2023-02-02 12:12:40Z translatewiki $
+ * @version    SVN: $Id: pt-br.php 3249 2026-11-26 12:03:35Z translatewiki $
  */
 /** Brazilian Portuguese (português do Brasil)
  * 
@@ -27,6 +27,7 @@
  * @author Eduardo.mps
  * @author Eduardoaddad
  * @author Fasouzafreitas
+ * @author Felipe L. Ewald
  * @author Fzanuzzo
  * @author GKnedo
  * @author Giovani Zamboni <zambaxtz@terra.com.br>
@@ -276,3 +277,15 @@ $html_inbox_show_alert = 'Mostrar um alerta quando houver alterações no númer
 $lang_horde_require_failed = 'Classe cliente pmap da horda não encontrada';
 $lang_strong_encryption_required = 'A encriptação insegura não é permitida';
 $html_default = 'Padrão';
+$html_window_width_label = 'Largura inicial (px) das novas janelas';
+$html_window_height_label = 'Altura inicial (px) das novas janelas';
+$html_invalid_new_window = 'Tamanho inválido em px para novas janelas';
+$html_search_result = 'Resultado';
+$html_subject_only = 'apenas nos cabeçalhos';
+$html_all_folders = 'em todas as pastas ou apenas em';
+$html_max_folders = 'em %1$s pastas de uma só vez';
+$html_search_finished = 'Pesquisa concluída';
+$html_search_more = 'Mostrar mais';
+$html_stop = 'Parar';
+$html_pause = 'Pausar';
+$html_hide_empty = 'Ocultar pastas vazias';
