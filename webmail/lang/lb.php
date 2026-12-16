@@ -12,7 +12,7 @@
  * @package    NOCC
  * @subpackage Translations
  * @license    http://www.gnu.org/licenses/ GNU General Public License
- * @version    SVN: $Id: lb.php 3231 2026-07-30 12:13:23Z translatewiki $
+ * @version    SVN: $Id: lb.php 3252 2026-12-10 12:03:34Z translatewiki $
  */
 /** Luxembourgish (Lëtzebuergesch)
  * 
@@ -76,8 +76,9 @@ $html_folder_to = 'op';
 $html_filter_remove = 'Läschen';
 $html_filter_subject = 'Sujet vum Message';
 $html_filter_change_tip = 'Fir e Filter z\'änneren iwwerschreiwt en einfach';
-$html_reapply_filters = 'All filteren nach emol uwenden';
+$html_reapply_filters = 'All Filteren nach emol uwenden';
 $html_filter_name = 'Numm vum Filter';
+$html_filter_action = 'Aktioun vum Filter';
 $html_filter_moveto = 'Réckelen op';
 $html_select_one = '--Een eraussichen--';
 $html_and = 'An';
@@ -96,9 +97,10 @@ $html_delete = 'Läschen';
 $html_new = 'Nei';
 $html_mark = 'Läschen';
 $html_unknown = '[onbekannt]';
-$html_attach = 'Drunhänken';
+$html_attach = 'Uspéngelen';
+$html_attach_forget = 'Dir musst Äre Fichier uspéngelen, Ier Dir Äre Message fortschéckt!';
 $html_attach_delete = 'Déi Erausgesichten ewechhuelen';
-$html_attach_none = 'Dir musst e Fichier eraussiche fir drunzehänken!';
+$html_attach_none = 'Dir musst e Fichier eraussiche fir unzespéngelen!';
 $html_sort_by = 'Sortéieren no';
 $html_sort = 'Sortéieren';
 $html_from = 'Vum';

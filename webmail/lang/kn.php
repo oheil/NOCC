@@ -24,6 +24,7 @@
  *
  * @author Ananth subray
  * @author Nayvik
+ * @author Srf123
  * @author VASANTH S.N.
  * @author ಮಲ್ನಾಡಾಚ್ ಕೊಂಕ್ಣೊ
  */
@@ -156,7 +157,7 @@ $html_cc_label = 'ಸಿಸಿ:';
 $html_bcc_label = 'ಬಿಸಿಸಿ:';
 $html_nosubject = 'ವಿಷಯವಿಲ್ಲ';
 $html_send = 'ಕಳುಹಿಸಿ';
-$html_cancel = 'ರದ್ದುಗೊಳಿಸು';
+$html_cancel = 'ರದ್ದುಮಾಡಿ';
 $html_no_mail = 'ಸಂದೇಶವಿಲ್ಲ:';
 $html_logout = 'ನಿರ್ಗಮಿಸು';
 $html_msg = 'ಸಂದೇಶ';
