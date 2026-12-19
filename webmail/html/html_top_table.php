@@ -14,6 +14,10 @@ $page_line = '';
 if ($pages > 1) {
     $page_line = get_page_nav($pages, $skip);
 }
+$csrf_nonce="";
+if( isset($_SESSION['csrf_nonce']) ) {
+	$csrf_nonce=$_SESSION['csrf_nonce'];
+}
 
 $fldr_line = "";
 $reapply_filters = '';
@@ -27,6 +31,7 @@ if ($pop->is_imap()) {
     }
     if ($_SESSION['nocc_folder'] == 'INBOX') {
         $reapply_filters = '<form method="post" action="action.php?'.NOCC_Session::getUrlGetSession().'"><div>'.
+		'<input type="hidden" name="csrf_nonce" value="'.$csrf_nonce.'" />'.
             '<label for="reapply_filters"><input type="checkbox" name="reapply_filters" id="reapply_filters" value="1" /> '.
             $html_reapply_filters.'</label> <input class="button" type="submit" value="'.$html_submit.'" /></div></form>';
     }
@@ -87,6 +92,7 @@ if ($pop->is_imap()) {
                 <div class="messageList">
                   <!-- Message list bloc -->
                   <form method="post" action="delete.php?<?php echo NOCC_Session::getUrlGetSession();?>" id="delete_form">
+			<input type="hidden" name="csrf_nonce" value="<?php echo $csrf_nonce; ?>" />
                     <?php include 'menu_inbox_opts.php'; ?>
                       <table id="inboxTable">
                         <tr>

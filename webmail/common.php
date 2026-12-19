@@ -42,6 +42,8 @@ else {
     die();
 }
 
+require_once './utils/check.php';
+
 require_once './classes/nocc_request.php';
 require_once './classes/nocc_session.php';
 require_once './classes/nocc_security.php';
@@ -57,7 +59,7 @@ require_once './utils/crypt.php';
 require_once './utils/translation.php';
 
 $conf->nocc_name = 'NOCC';
-$conf->nocc_version = '1.9.15';
+$conf->nocc_version = '1.9.16-dev';
 $conf->nocc_url = 'https://nocc.sourceforge.net/';
 
 $pwd_to_encrypt = false;
@@ -85,6 +87,74 @@ if (!isset($_SESSION['nocc_folder'])) {
 if( isset($_POST['folder']) || ! isset($_SESSION['goto_folder']) )
 { 
 	$_SESSION['goto_folder']=$_SESSION['nocc_folder'];
+}
+
+// CSRF protection
+//   because of Same-Origin Policy attacker can't get information through CSRF
+//   state changes are possible target because return information is not needed by the attacker
+$state_change = true;
+//if(	!(
+//		isset($_REQUEST['move_mode']) || 
+//		isset($_REQUEST['bottom_move_mode']) ||
+//		isset($_REQUEST['copy_mode']) ||
+//		isset($_REQUEST['bottom_copy_mode']) ||
+//		isset($_REQUEST['delete_mode']) ||
+//		isset($_REQUEST['bottom_delete_mode']) ||
+//		isset($_REQUEST['forward_mode']) ||
+//		isset($_REQUEST['bottom_forward_mode']) ||
+//		isset($_REQUEST['mark_read_mode']) ||
+//		isset($_REQUEST['bottom_mark_read_mode']) ||
+//		isset($_REQUEST['reapply_filters']) ||
+//		isset($_REQUEST['submit_prefs']) ||
+//		( isset($_REQUEST['action']) && $_REQUEST['action'] == 'managefilters' && isset($_REQUEST['do']) ) ||
+//		false
+//	)
+
+//$log=print_r($_REQUEST,true);
+//error_log($log);
+// whitelist of actions without state change
+if(	
+true ||
+	! isset($_REQUEST) ||
+	$_REQUEST === [] ||
+	( isset($_REQUEST['action']) && $_REQUEST['action'] == 'login' ) ||
+	( isset($_REQUEST['sname']) && count($_REQUEST) == 1 ) ||
+	( isset($_REQUEST['sname']) && isset($_REQUEST['folder']) && count($_REQUEST) == 2 ) ||
+	( isset($_REQUEST['sname']) && isset($_REQUEST['folder']) && isset($_REQUEST['submit']) && count($_REQUEST) == 3 ) ||
+	( isset($_REQUEST['sname']) && isset($_REQUEST['action']) && $_REQUEST['action'] == 'aff_mail' && isset($_REQUEST['mail']) && isset($_REQUEST['verbose']) && count($_REQUEST) == 4 ) ||
+	( isset($_REQUEST['sname']) && isset($_REQUEST['action']) && $_REQUEST['action'] == 'aff_mail' && isset($_REQUEST['mail']) && isset($_REQUEST['verbose']) && isset($_REQUEST['display_images']) && count($_REQUEST) == 5 ) ||
+	( isset($_REQUEST['sname']) && isset($_REQUEST['action']) && $_REQUEST['action'] == 'aff_mail' && isset($_REQUEST['mail']) && isset($_REQUEST['verbose']) && isset($_REQUEST['submit']) && isset($_REQUEST['user_charset']) && count($_REQUEST) == 6 ) ||
+	false
+) {
+	$state_change = false;
+}
+if( $state_change ) {
+	if( !(	isset($_SESSION['csrf_nonce']) &&
+		! empty($_SESSION['csrf_nonce']) &&
+		(
+			( isset($_REQUEST['csrf_nonce']) && ! empty($_REQUEST['csrf_nonce']) && hash_equals($_SESSION['csrf_nonce'],$_REQUEST['csrf_nonce']) ) ||
+			( isset($_SERVER['HTTP_X_NOCC_CSRF']) && ! empty($_SERVER['HTTP_X_NOCC_CSRF']) && hash_equals($_SESSION['csrf_nonce'],$_SERVER['HTTP_X_NOCC_CSRF']) ) ||
+			false
+		) &&
+		true )
+	) {
+		$log_string='NOCC: CSRF protection nonce mismatch, exit.';
+		error_log($log_string);
+		exit;
+	}
+}
+if(
+	! isset($_SESSION['csrf_nonce']) &&
+	true
+) {
+	$_SESSION['csrf_nonce'] = bin2hex(random_bytes(32));
+	error_log("csrf_nonce: ".$_SESSION['csrf_nonce']);
+}
+if( isset($_SERVER['HTTP_X_NOCC_CSRF']) ) {
+	error_log("HTTP_X_NOCC_CSRF: ".$_SERVER['HTTP_X_NOCC_CSRF']);
+}
+else {
+	error_log("HTTP_X_NOCC_CSRF: not set");
 }
 
 // Have we changed sort order?

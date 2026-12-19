@@ -21,6 +21,11 @@ $json_data = json_decode($json, true);
 $ajx_search = 0;
 if( isset($json_data['ajx_search']) ) {
 	$ajx_search = $json_data['ajx_search'];
+	// CSRF protection
+	if( $ajx_search == 1 && ! isset($_REQUEST['ajx']) ) {
+		error_log("NOCC: search.php: ajx_search without ajx set, needed for CSRF protection, exit.");
+		exit;
+	}
 }
 
 $theme = new NOCC_Theme($_SESSION['nocc_theme']);
@@ -392,7 +397,7 @@ if( $use_ajax_js && isset($_SESSION['all_folders']) && $_SESSION['all_folders'] 
 					i = folder_count;
 				}
 				else {
-					var url = 'search.php?<?php echo NOCC_Session::getUrlGetSession(); ?>';
+					var url = 'search.php?ajx=1&<?php echo NOCC_Session::getUrlGetSession(); ?>';
 					var data = {sname: session, mail_search_query: msq, ajx_search: 1, search_folder: folder_list[i], subject_only: subject_only };
 					await fetch(url, {
 						method: 'POST',

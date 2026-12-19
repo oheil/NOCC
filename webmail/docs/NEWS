@@ -1,6 +1,15 @@
 
 Latest version is 1.9.15
 
+NOCC 1.9.16
+
+  Misc
+    * essentials checks (utils/check.php) into common.php (Oliver Heil).
+    * CSRF protection added (Oliver Heil).
+
+  Bugs
+    * Bug #512 : Search window: hide empty folders (Oliver Heil).
+
 NOCC 1.9.15  December 03, 2025
 
   Feature Requests

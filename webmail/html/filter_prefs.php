@@ -1,6 +1,11 @@
 <?php
   if (!isset($conf->loaded))
     die('Hacking attempt');
+
+$csrf_nonce="";
+if( isset($_SESSION['csrf_nonce']) ) {
+	$csrf_nonce=$_SESSION['csrf_nonce'];
+}
 ?>
 
 <div class="prefs">
@@ -10,6 +15,7 @@
 <div>
 <input type="hidden" name="action" value="managefilters" />
 <input type="hidden" name="do" value="delete" />
+<input type="hidden" name="csrf_nonce" value="<?php echo $csrf_nonce; ?>" />
 <table>
 <tr>
   <td class="center">
@@ -34,6 +40,7 @@ if ($html_filter_select) {
 <div>
 <input type="hidden" name="action" value="managefilters" />
 <input type="hidden" name="do" value="create" />
+<input type="hidden" name="csrf_nonce" value="<?php echo $csrf_nonce; ?>" />
 <table>
 <tr>
   <td class="prefsLabel">

@@ -5,6 +5,11 @@
 
 $big_list = $pop->getmailboxesnames();
 
+$csrf_nonce="";
+if( isset($_SESSION['csrf_nonce']) ) {
+	$csrf_nonce=$_SESSION['csrf_nonce'];
+}
+
 // Build list for sent mails folder selection
 $sent_folders_list = array();
 $currentSentFolder = $user_prefs->getSentFolderName();
@@ -49,6 +54,7 @@ if (count($big_list) > 1) {
   <h3><?php echo convertLang2Html($html_preferences) ?></h3>
   <form method="post" action="action.php?<?php echo NOCC_Session::getUrlGetSession();?>">
     <div>
+      <input type="hidden" name="csrf_nonce" value="<?php echo $csrf_nonce; ?>" />
       <input type="hidden" name="action" value="setprefs" />
       <input type="hidden" name="submit_prefs" value="set" />
       <table>

@@ -30,7 +30,6 @@ if( isset($_SESSION['restart_session']) && $_SESSION['restart_session']==true ) 
 	exit();
 }
 
-require_once './utils/check.php';
 require './html/header.php';
 
 ?>
