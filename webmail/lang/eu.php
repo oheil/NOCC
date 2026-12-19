@@ -12,7 +12,7 @@
  * @package    NOCC
  * @subpackage Translations
  * @license    http://www.gnu.org/licenses/ GNU General Public License
- * @version    SVN: $Id: eu.php 3036 2022-12-08 12:11:42Z translatewiki $
+ * @version    SVN: $Id: eu.php 3254 2026-12-17 12:05:27Z translatewiki $
  */
 /** Basque (euskara)
  * 
@@ -180,7 +180,7 @@ $html_contact_ruler_top = 'Goikaldea';
 $html_contact_list_add = 'Zerrendara gehitu';
 $html_contact_listname = 'Zerrenda izena';
 $html_contact_listonly = 'Bakarrik zerrendak';
-$html_contact_all = 'Dena erakutsi';
+$html_contact_all = 'Erakutsi guztia';
 $html_del_msg = 'Aukeratutako mezuak ezabatu nahi dituzu ?';
 $html_down_mail = 'Deskargatu';
 $original_msg = '-- Jatorrizko Mezua --';
