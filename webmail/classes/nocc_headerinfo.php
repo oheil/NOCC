@@ -275,7 +275,7 @@ class NOCC_HeaderInfo {
      */
     private function _decodeMimeHeader($mimeheader, $defaultcharset, $decode=true) {
 	$decodedheader = '';
-	if (isset($mimeheader)) {
+	if( isset($mimeheader) && isset($defaultcharset) ) {
 		$mimeheader = str_replace('x-unknown', $defaultcharset, $mimeheader);
 		$decodedheader = nocc_imap::mime_header_decode($mimeheader,$decode,$this->_ishorde);
 	}
