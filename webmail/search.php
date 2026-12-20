@@ -208,6 +208,8 @@ if( ! $use_ajax_js ) {
 </script>
 <?php } ?>
 
+</form>
+
 <div style="text-align:center;">
 <h2 style="text-align:center;"><?php echo i18n_message($html_search_result,''); ?></h2>
 <h3>
@@ -327,7 +329,6 @@ if( ! $use_ajax_js ) {
 ?>
 
 </div>
-</form>
 
 <br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br />
 <br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br />

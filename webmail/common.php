@@ -128,6 +128,7 @@ if(
 			count($_REQUEST) == 1 ||
 			( isset($_REQUEST['folder']) && count($_REQUEST) == 2 ) ||
 			( isset($_REQUEST['folder']) && isset($_REQUEST['submit']) && count($_REQUEST) == 3 ) ||
+			( isset($_REQUEST['sort']) && isset($_REQUEST['sortdir']) && count($_REQUEST) == 3 ) ||
 			false
 		)
 	) ||
@@ -137,7 +138,8 @@ if(
 			( $_REQUEST['action'] == 'aff_mail' && isset($_REQUEST['mail']) && isset($_REQUEST['verbose']) && count($_REQUEST) == 4 ) ||
 			( $_REQUEST['action'] == 'aff_mail' && isset($_REQUEST['mail']) && isset($_REQUEST['verbose']) && isset($_REQUEST['display_images']) && count($_REQUEST) == 5 ) ||
 			( $_REQUEST['action'] == 'aff_mail' && isset($_REQUEST['mail']) && isset($_REQUEST['verbose']) && isset($_REQUEST['submit']) && isset($_REQUEST['user_charset']) && count($_REQUEST) == 6 ) ||
-			( $_REQUEST['action'] == 'write' && count($_REQUEST) == 2 ) ||
+			( $_REQUEST['action'] == 'aff_mail' && isset($_REQUEST['mail']) && isset($_REQUEST['verbose']) && isset($_REQUEST['mail_search_query']) && isset($_REQUEST['folder']) && count($_REQUEST) == 6 ) ||
+			( $_REQUEST['action'] == 'write' && count($_REQUEST) <= 3 ) ||
 			( $_REQUEST['action'] == 'managefolders' && count($_REQUEST) == 2 ) ||
 			( $_REQUEST['action'] == 'reply' && count($_REQUEST) == 4 ) ||
 			( $_REQUEST['action'] == 'reply_all' && count($_REQUEST) == 4 ) ||
@@ -179,6 +181,24 @@ if(
 	(
 		isset($_REQUEST['sname']) && $current_script == 'update.php' && (
 			( count($_REQUEST) == 1 ) ||
+			false
+		)
+	) ||
+	(
+		isset($_REQUEST['sname']) && $current_script == 'search.php' && isset($_REQUEST['mail_search_query']) && isset($_REQUEST['start_folder']) && (
+			( isset($_REQUEST['subject_only']) && isset($_REQUEST['all_folders']) && isset($_REQUEST['folder']) && count($_REQUEST) == 6 ) ||
+			( isset($_REQUEST['max_folders']) && isset($_REQUEST['search_folder']) && count($_REQUEST) == 5 ) ||
+			( isset($_REQUEST['subject_only']) && isset($_REQUEST['folder']) && count($_REQUEST) == 5 ) ||
+			( isset($_REQUEST['folder']) && isset($_REQUEST['all_folders']) && count($_REQUEST) == 5 ) ||
+			( isset($_REQUEST['folder']) && isset($_REQUEST['search_folder']) && count($_REQUEST) == 5 ) ||
+			( isset($_REQUEST['folder']) && isset($_REQUEST['search_folder']) && isset($_REQUEST['subject_only']) && count($_REQUEST) == 6 ) ||
+			( isset($_REQUEST['folder']) && count($_REQUEST) == 4 ) ||
+			false
+		)
+	) ||
+	(
+		isset($_REQUEST['sname']) && $current_script == 'search.php' && (
+			( isset($_REQUEST['ajx']) && count($_REQUEST) == 2 ) ||
 			false
 		)
 	) ||
