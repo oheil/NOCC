@@ -3,6 +3,11 @@
   if (!isset($conf->loaded))
     die('Hacking attempt');
 
+$csrf_nonce="";
+if( isset($_SESSION['csrf_nonce']) ) {
+	$csrf_nonce=$_SESSION['csrf_nonce'];
+}
+
 $renameoldbox = $pop->html_folder_select('renameoldbox', $_SESSION['nocc_folder']);
 $removeoldbox = $pop->html_folder_select('removeoldbox', $_SESSION['nocc_folder']);
 $downloadbox = $pop->html_folder_select('downloadbox', $_SESSION['nocc_folder']);
@@ -24,6 +29,7 @@ if (count($big_list) > 1) {
 <div class="prefs">
 <h3><?php echo convertLang2Html($html_folders) ?></h3>
   <form method="post" action="action.php?<?php echo NOCC_Session::getUrlGetSession();?>" accept-charset="UTF-8">
+	<input type="hidden" name="csrf_nonce" value="<?php echo $csrf_nonce; ?>" />
     <div>
       <input type="hidden" name="action" value="managefolders" />
       <input type="hidden" name="submit_folders" value="1" />

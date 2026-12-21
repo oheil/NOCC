@@ -92,138 +92,32 @@ if( isset($_POST['folder']) || ! isset($_SESSION['goto_folder']) )
 // CSRF protection
 //   because of Same-Origin Policy attacker can't get information through CSRF
 //   state changes are possible target because return information is not needed by the attacker
-$state_change = true;
-//if(	!(
-//		isset($_REQUEST['move_mode']) || 
-//		isset($_REQUEST['bottom_move_mode']) ||
-//		isset($_REQUEST['copy_mode']) ||
-//		isset($_REQUEST['bottom_copy_mode']) ||
-//		isset($_REQUEST['delete_mode']) ||
-//		isset($_REQUEST['bottom_delete_mode']) ||
-//		isset($_REQUEST['forward_mode']) ||
-//		isset($_REQUEST['bottom_forward_mode']) ||
-//		isset($_REQUEST['mark_read_mode']) ||
-//		isset($_REQUEST['bottom_mark_read_mode']) ||
-//		isset($_REQUEST['reapply_filters']) ||
-//		isset($_REQUEST['submit_prefs']) ||
-//		( isset($_REQUEST['action']) && $_REQUEST['action'] == 'managefilters' && isset($_REQUEST['do']) ) ||
-//		false
-//	)
 
-$current_script = basename($_SERVER['SCRIPT_NAME']);
-error_log($current_script);
-// whitelist of actions without state change
-if(	
-	! isset($_REQUEST) ||
-	$_REQUEST === [] ||
-	//( isset($_REQUEST['action']) && $_REQUEST['action'] == 'login' ) ||
-	(
-		isset($_REQUEST['sname']) && $current_script == 'index.php' && (
-			count($_REQUEST) == 1 ||
-			false
-		)
-	) ||
-	(
-		isset($_REQUEST['sname']) && $current_script == 'action.php' && (
-			count($_REQUEST) == 1 ||
-			( isset($_REQUEST['folder']) && count($_REQUEST) == 2 ) ||
-			( isset($_REQUEST['folder']) && isset($_REQUEST['submit']) && count($_REQUEST) == 3 ) ||
-			( isset($_REQUEST['sort']) && isset($_REQUEST['sortdir']) && count($_REQUEST) == 3 ) ||
-			false
-		)
-	) ||
-	(
-		isset($_REQUEST['sname']) && $current_script == 'action.php' && isset($_REQUEST['action']) && (
-			$_REQUEST['action'] == 'login' ||
-			( $_REQUEST['action'] == 'aff_mail' && isset($_REQUEST['mail']) && isset($_REQUEST['verbose']) && count($_REQUEST) == 4 ) ||
-			( $_REQUEST['action'] == 'aff_mail' && isset($_REQUEST['mail']) && isset($_REQUEST['verbose']) && isset($_REQUEST['display_images']) && count($_REQUEST) == 5 ) ||
-			( $_REQUEST['action'] == 'aff_mail' && isset($_REQUEST['mail']) && isset($_REQUEST['verbose']) && isset($_REQUEST['submit']) && isset($_REQUEST['user_charset']) && count($_REQUEST) == 6 ) ||
-			( $_REQUEST['action'] == 'aff_mail' && isset($_REQUEST['mail']) && isset($_REQUEST['verbose']) && isset($_REQUEST['mail_search_query']) && isset($_REQUEST['folder']) && count($_REQUEST) == 6 ) ||
-			( $_REQUEST['action'] == 'write' && count($_REQUEST) <= 3 ) ||
-			( $_REQUEST['action'] == 'managefolders' && count($_REQUEST) == 2 ) ||
-			( $_REQUEST['action'] == 'reply' && count($_REQUEST) == 4 ) ||
-			( $_REQUEST['action'] == 'reply_all' && count($_REQUEST) == 4 ) ||
-			( $_REQUEST['action'] == 'forward' && count($_REQUEST) == 3 ) ||
-			( $_REQUEST['action'] == 'setprefs' && count($_REQUEST) == 2 ) ||
-			( $_REQUEST['action'] == 'managefilters' && count($_REQUEST) == 2 ) ||
-			false
-		)
-	) ||
-	(
-		isset($_REQUEST['sname']) && $current_script == 'contacts.php' && isset($_REQUEST['field']) && (
-			( $_REQUEST['field'] == 'mail_to' && count($_REQUEST) <= 3 ) ||
-			( $_REQUEST['field'] == 'mail_cc' && count($_REQUEST) <= 3 ) ||
-			( $_REQUEST['field'] == 'mail_bcc' && count($_REQUEST) <= 3 ) ||
-			false
-		)
-	) ||
-	(
-		isset($_REQUEST['sname']) && $current_script == 'down_mail.php' && (
-			( isset($_REQUEST['mail']) && count($_REQUEST) == 2 ) ||
-			false
-		)
-	) ||
-	(
-		isset($_REQUEST['sname']) && $current_script == 'get_img.php' && (
-			( isset($_REQUEST['mail']) && count($_REQUEST) == 5 ) ||
-			false
-		)
-	) ||
-	(
-		isset($_REQUEST['sname']) && $current_script == 'contacts_manager.php' && (
-			( count($_REQUEST) == 1 ) ||
-			( isset($_REQUEST['action']) && $_REQUEST['action'] == 'add_prompt' && count($_REQUEST) == 2 ) ||
-			( isset($_REQUEST['action']) && $_REQUEST['action'] == 'add_prompt' && isset($_REQUEST['id']) && isset($_REQUEST['modif']) && count($_REQUEST) == 4 ) ||
-			( isset($_REQUEST['listonly']) && count($_REQUEST) == 2 ) ||
-			false
-		)
-	) ||
-	(
-		isset($_REQUEST['sname']) && $current_script == 'update.php' && (
-			( count($_REQUEST) == 1 ) ||
-			false
-		)
-	) ||
-	(
-		isset($_REQUEST['sname']) && $current_script == 'search.php' && isset($_REQUEST['mail_search_query']) && isset($_REQUEST['start_folder']) && (
-			( isset($_REQUEST['subject_only']) && isset($_REQUEST['all_folders']) && isset($_REQUEST['folder']) && count($_REQUEST) == 6 ) ||
-			( isset($_REQUEST['max_folders']) && isset($_REQUEST['search_folder']) && count($_REQUEST) == 5 ) ||
-			( isset($_REQUEST['subject_only']) && isset($_REQUEST['folder']) && count($_REQUEST) == 5 ) ||
-			( isset($_REQUEST['folder']) && isset($_REQUEST['all_folders']) && count($_REQUEST) == 5 ) ||
-			( isset($_REQUEST['folder']) && isset($_REQUEST['search_folder']) && count($_REQUEST) == 5 ) ||
-			( isset($_REQUEST['folder']) && isset($_REQUEST['search_folder']) && isset($_REQUEST['subject_only']) && count($_REQUEST) == 6 ) ||
-			( isset($_REQUEST['folder']) && count($_REQUEST) == 4 ) ||
-			false
-		)
-	) ||
-	(
-		isset($_REQUEST['sname']) && $current_script == 'search.php' && (
-			( isset($_REQUEST['ajx']) && count($_REQUEST) == 2 ) ||
-			false
-		)
-	) ||
-	false
-) {
-	$state_change = false;
-}
-if( $state_change ) {
+error_log(basename($_SERVER['SCRIPT_NAME']));
 $log=print_r($_REQUEST,true);
 error_log($log);
 error_log(count($_REQUEST));
-	if( !(	isset($_SESSION['csrf_nonce']) &&
+
+$state_change = is_state_changing();
+if( $state_change ) {
+	if( !(
+		isset($_SESSION['csrf_nonce']) &&
 		! empty($_SESSION['csrf_nonce']) &&
 		(
 			( isset($_REQUEST['csrf_nonce']) && ! empty($_REQUEST['csrf_nonce']) && hash_equals($_SESSION['csrf_nonce'],$_REQUEST['csrf_nonce']) ) ||
 			( isset($_SERVER['HTTP_X_NOCC_CSRF']) && ! empty($_SERVER['HTTP_X_NOCC_CSRF']) && hash_equals($_SESSION['csrf_nonce'],$_SERVER['HTTP_X_NOCC_CSRF']) ) ||
 			false
 		) &&
-		true )
-	) {
+		true
+	) ) {
+error_log($_SERVER['HTTP_X_NOCC_CSRF']);
+error_log($_SESSION['csrf_nonce']);
 		$log_string='NOCC: CSRF protection nonce mismatch, exit.';
 		error_log($log_string);
 		exit;
 	}
 }
+
 if(
 	! isset($_SESSION['csrf_nonce']) &&
 	true
@@ -231,6 +125,7 @@ if(
 	$_SESSION['csrf_nonce'] = bin2hex(random_bytes(32));
 	error_log("csrf_nonce: ".$_SESSION['csrf_nonce']);
 }
+
 if( isset($_SERVER['HTTP_X_NOCC_CSRF']) ) {
 	error_log("HTTP_X_NOCC_CSRF: ".$_SERVER['HTTP_X_NOCC_CSRF']);
 }

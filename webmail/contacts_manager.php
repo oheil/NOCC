@@ -37,6 +37,11 @@ $pop->close();
 
 $theme = new NOCC_Theme($_SESSION['nocc_theme']);
 
+$csrf_nonce="";
+if( isset($_SESSION['csrf_nonce']) ) {
+	$csrf_nonce=$_SESSION['csrf_nonce'];
+}
+
 // Load the contact list
 $path = $conf->prefs_dir . '/' . preg_replace("/(\\\|\/)/","_",NOCC_Session::getUserKey()) . '.contacts';
 $contactlists=array();
@@ -54,10 +59,15 @@ $query_str = NOCC_Session::getUrlQuery();
   <meta content="text/html; charset=UTF-8" http-equiv="Content-Type" />
   <script type="text/javascript">
   <!--
-    function prompt_delete (email, id)
+    async function prompt_delete (email, id)
     {
       if (confirm("<?php echo unhtmlentities($html_delete) ?> `" + email + "' <?php echo unhtmlentities($html_contact_del) ?> ?")) {
         var url = '<?php echo "contacts_manager.php?" . $query_str."&".NOCC_Session::getUrlGetSession() ?>&action=delete&id=' + id;
+	const res = await fetch(url, {
+		headers: { 'X-NOCC-CSRF': '<?php echo $csrf_nonce; ?>' }
+	});
+	await res.blob();
+        url = '<?php echo "contacts_manager.php?" . $query_str."&".NOCC_Session::getUrlGetSession() ?>';
         document.location.href = url;
       }
     }
@@ -204,10 +214,10 @@ $query_str = NOCC_Session::getUrlQuery();
 
 	case "addlist":
 		$listname='';
-		if( isset($_POST[addlist]) && strlen($_POST[addlist])>0 && isset($_POST['listname']) && strlen($_POST['listname'])>0 ) {
+		if( isset($_POST['addlist']) && strlen($_POST['addlist'])>0 && isset($_POST['listname']) && strlen($_POST['listname'])>0 ) {
 			$listname=trim($_POST['listname']);
 		}
-		else if( isset($_POST[addlist2]) && strlen($_POST[addlist2])>0 && isset($_POST['listname2']) && strlen($_POST['listname2'])>0 ) {
+		else if( isset($_POST['addlist2']) && strlen($_POST['addlist2'])>0 && isset($_POST['listname2']) && strlen($_POST['listname2'])>0 ) {
 			$listname=trim($_POST['listname2']);
 		}
 		$listname=str_replace('\t','',$listname);
@@ -370,6 +380,7 @@ $query_str = NOCC_Session::getUrlQuery();
 	}
 	if(count($contacts)<$conf->contact_number_max){
 		echo '<form id="addlistForm" method="post" action="contacts_manager.php?'.NOCC_Session::getUrlGetSession().'&action=addlist">';
+		echo '<input type="hidden" name="csrf_nonce" value="'.$csrf_nonce.'" />';
 		echo '<p class="contactsAddLink">';
 		echo '<input class="button" type="textbox" name="listname" id="listname" value="" /><input class="button" type="submit" name="addlist" id="addlist" value="'.convertLang2Html($html_contact_list_add).'" onclick="return check_list(\'listname\');" />';
 		echo '<a style="padding-left:100px;" href="contacts_manager.php?action=add_prompt&amp;'.$query_str.'&'.NOCC_Session::getUrlGetSession().'">'.convertLang2Html($html_contact_add).'</a>';

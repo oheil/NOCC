@@ -2,6 +2,11 @@
 <?php
 	if (!isset($conf->loaded)) die('Hacking attempt');
 
+	$csrf_nonce="";
+	if( isset($_SESSION['csrf_nonce']) ) {
+		$csrf_nonce=$_SESSION['csrf_nonce'];
+	}
+
 	$html_mail=$user_prefs->getSendHtmlMail();
 	$has_images=false;
 	if( isset($content['body']) ) {
@@ -28,7 +33,7 @@
 <div class="send">
 <!-- If 'file_uploads=Off', we must set formtype to "normal" otherwise it won't work -->
 <form id="sendform" enctype="<?php echo (ini_get("file_uploads")) ? "multipart/form-data" : "normal" ?>" method="post" onsubmit="return(validate(this));" action="send.php?<?php echo NOCC_Session::getUrlGetSession();?>&action=<?php echo $req_action;?>&mail=<?php echo $req_mail;?>&display_images=<?php echo $req_display_images;?>">
-
+	<input type="hidden" name="csrf_nonce" value="<?php echo $csrf_nonce; ?>" />
 <?php 
     if (isset($broken_forwarding) && !($broken_forwarding)) {
         if (isset($forward_msgnum)) {
