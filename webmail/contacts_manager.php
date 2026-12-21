@@ -105,6 +105,7 @@ $query_str = NOCC_Session::getUrlQuery();
   ?>
   <div class="contactAdd">
     <form id="form2" method="post" action="<?php echo "contacts_manager.php?".NOCC_Session::getUrlGetSession()."&". $query_str ?>&amp;action=add">
+	<input type="hidden" name="csrf_nonce" value="<?php echo $csrf_nonce; ?>" />
       <table>
         <tr>
           <td colspan="2" class="contactsTitle">
@@ -283,8 +284,8 @@ $query_str = NOCC_Session::getUrlQuery();
           // cleanup.
           foreach (array('first', 'last', 'nick', 'email') as $contact_element) {
             //We should strip slashes here
-            if (get_magic_quotes_gpc())
-              $_POST[$contact_element] = stripslashes($_POST[$contact_element]);
+            //if (get_magic_quotes_gpc())
+            $_POST[$contact_element] = stripslashes($_POST[$contact_element]);
             // Strip tabs that COULD be inserted into fields(causing corrupted
             // DB)
             $_POST[$contact_element] = str_replace('\t', '', $_POST[$contact_element]);

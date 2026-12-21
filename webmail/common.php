@@ -92,12 +92,6 @@ if( isset($_POST['folder']) || ! isset($_SESSION['goto_folder']) )
 // CSRF protection
 //   because of Same-Origin Policy attacker can't get information through CSRF
 //   state changes are possible target because return information is not needed by the attacker
-
-error_log(basename($_SERVER['SCRIPT_NAME']));
-$log=print_r($_REQUEST,true);
-error_log($log);
-error_log(count($_REQUEST));
-
 $state_change = is_state_changing();
 if( $state_change ) {
 	if( !(
@@ -110,8 +104,6 @@ if( $state_change ) {
 		) &&
 		true
 	) ) {
-error_log($_SERVER['HTTP_X_NOCC_CSRF']);
-error_log($_SESSION['csrf_nonce']);
 		$log_string='NOCC: CSRF protection nonce mismatch, exit.';
 		error_log($log_string);
 		exit;
@@ -123,14 +115,6 @@ if(
 	true
 ) {
 	$_SESSION['csrf_nonce'] = bin2hex(random_bytes(32));
-	error_log("csrf_nonce: ".$_SESSION['csrf_nonce']);
-}
-
-if( isset($_SERVER['HTTP_X_NOCC_CSRF']) ) {
-	error_log("HTTP_X_NOCC_CSRF: ".$_SERVER['HTTP_X_NOCC_CSRF']);
-}
-else {
-	error_log("HTTP_X_NOCC_CSRF: not set");
 }
 
 // Have we changed sort order?
