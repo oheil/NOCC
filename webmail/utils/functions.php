@@ -72,7 +72,7 @@ function version() {
 		}
 		else {
 			if( ini_get("allow_url_fopen")==1 ) {
-				$context = stream_context_create(['http'=>['timeout'=>2]]); //timeout of 2 seconds
+				$context = stream_context_create(['http'=>['timeout'=>5]]); //timeout of 5 seconds
 				$news=file_get_contents('https://nocc.sourceforge.net/docs/NEWS?v='.$conf->nocc_version,false,$context);
 				$matches[]=array();
 				if( preg_match("/Latest version is (.*)\R/",$news,$matches) ) {
