@@ -1492,6 +1492,7 @@ function is_state_changing() {
 		(
 			isset($_REQUEST['sname']) && $current_script == 'search.php' && isset($_REQUEST['mail_search_query']) && isset($_REQUEST['start_folder']) && (
 				( isset($_REQUEST['subject_only']) && isset($_REQUEST['all_folders']) && isset($_REQUEST['folder']) && count($_REQUEST) == 6 ) ||
+				( isset($_REQUEST['subject_only']) && isset($_REQUEST['max_folders']) && isset($_REQUEST['search_folder']) && count($_REQUEST) == 6 ) ||
 				( isset($_REQUEST['max_folders']) && isset($_REQUEST['search_folder']) && count($_REQUEST) == 5 ) ||
 				( isset($_REQUEST['subject_only']) && isset($_REQUEST['folder']) && count($_REQUEST) == 5 ) ||
 				( isset($_REQUEST['folder']) && isset($_REQUEST['all_folders']) && count($_REQUEST) == 5 ) ||

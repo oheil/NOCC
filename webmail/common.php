@@ -104,6 +104,10 @@ if( $state_change ) {
 		) &&
 		true
 	) ) {
+//error_log(basename($_SERVER['SCRIPT_NAME']));
+//$r=print_r($_REQUEST,true);
+//error_log($r);
+//error_log(count($_REQUEST));
 		$log_string='NOCC: CSRF protection nonce mismatch, exit.';
 		error_log($log_string);
 		exit;
