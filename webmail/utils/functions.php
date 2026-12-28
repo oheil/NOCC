@@ -1518,6 +1518,7 @@ function is_state_changing() {
 		) ||
 		(
 			isset($_REQUEST['sname']) && $current_script == 'search.php' && (
+				( isset($_REQUEST['mail_search_query']) && count($_REQUEST) == 2 ) ||
 				( isset($_REQUEST['ajx']) && count($_REQUEST) == 2 ) ||
 				false
 			)

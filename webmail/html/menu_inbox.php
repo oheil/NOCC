@@ -54,7 +54,7 @@ switch ($action) {
 			$jumpInbox="&folder=".$user_prefs->getInboxFolderName();
 		}
 	?>
-      <a href="action.php?<?php echo NOCC_Session::getUrlGetSession().$jumpInbox;?>"><?php echo convertLang2Html($html_inbox); ?><span class="inbox_changed" style="display:none;color:darkred;">!</span></a>
+      <a href="action.php?<?php echo NOCC_Session::getUrlGetSession().$jumpInbox;?>"><?php echo convertLang2Html($html_inbox); ?><span class="inbox_changed">!</span></a>
     </li>
     <?php if ($selected == 2) echo '<li class="selected">'; else echo '<li>'; ?>
       <?php echo $line ?>
@@ -66,13 +66,28 @@ switch ($action) {
     <?php } ?>
     <?php if ($conf->prefs_dir && isset($conf->contact_number_max) && $conf->contact_number_max != 0 ) { ?>
     <li>
-      <a href="javascript:void(0);" onclick="window.open('contacts_manager.php?<?php echo NOCC_Session::getUrlGetSession();?>&<?php echo NOCC_Session::getUrlQuery(); ?>','','scrollbars=yes,resizable=yes,width=<?php echo (isset($user_prefs->new_window_width)) ? $user_prefs->new_window_width : 900; ?>,height=<?php echo (isset($user_prefs->new_window_height)) ? $user_prefs->new_window_height : 400; ?>')"><?php echo i18n_message($html_contacts, ''); ?></a>
+      <a href="" id="contact-manager-g6f"><?php echo i18n_message($html_contacts,''); ?></a>
+      <script type='text/javascript' <?php echo csp_nonce();?>>
+          document.getElementById('contact-manager-g6f').addEventListener('click',function(e){
+              e.preventDefault();
+              window.open('contacts_manager.php?<?php echo NOCC_Session::getUrlGetSession();?>&<?php echo NOCC_Session::getUrlQuery(); ?>','','scrollbars=yes,resizable=yes,width=<?php echo (isset($user_prefs->new_window_width)) ? $user_prefs->new_window_width : 900; ?>,height=<?php echo (isset($user_prefs->new_window_height)) ? $user_prefs->new_window_height : 400; ?>');
+      });
+      </script>
     </li>
 	<?php if ($selected == 1 /* && isset($_SERVER["NOCC_ALPHA"]) */ ) { ?>
     <li>
-	<form name="mail_search" id="mail_search" target="mail_search_win" action="javascript:;" method="post" onsubmit="form=document.getElementById('mail_search');sq=document.getElementById('mail_search_query').value;form.action='search.php?<?php echo NOCC_Session::getUrlGetSession();?>&<?php echo NOCC_Session::getUrlQuery(); ?>&mail_search_query='+sq;window.open('search.php?<?php echo NOCC_Session::getUrlGetSession();?>&<?php echo NOCC_Session::getUrlQuery(); ?>&mail_search_query='+sq,'mail_search_win','scrollbars=yes,resizable=yes,width=<?php echo (isset($user_prefs->new_window_width)) ? $user_prefs->new_window_width : 900; ?>,height=<?php echo (isset($user_prefs->new_window_height)) ? $user_prefs->new_window_height : 400; ?>');">
-	<input id="mail_search_query" name="mail_search_query" style="margin-left:5px;" />
-	<input type="submit" class="button" value="<?php echo i18n_message($html_search, ''); ?>" style="margin-right:5px;" />
+	<form name="mail_search" id="mail_search" target="mail_search_win" action="" method="post">
+	<script type='text/javascript' <?php echo csp_nonce();?>>
+		document.getElementById('mail_search').addEventListener('submit',function(e){
+			e.preventDefault();
+			form=document.getElementById('mail_search');
+			sq=document.getElementById('mail_search_query').value;
+			form.action='search.php?<?php echo NOCC_Session::getUrlGetSession();?>&<?php echo NOCC_Session::getUrlQuery(); ?>&mail_search_query='+sq;
+			window.open('search.php?<?php echo NOCC_Session::getUrlGetSession();?>&<?php echo NOCC_Session::getUrlQuery(); ?>&mail_search_query='+sq,'mail_search_win','scrollbars=yes,resizable=yes,width=<?php echo (isset($user_prefs->new_window_width)) ? $user_prefs->new_window_width : 900; ?>,height=<?php echo (isset($user_prefs->new_window_height)) ? $user_prefs->new_window_height : 400; ?>');
+		});
+	</script>
+	<input id="mail_search_query" name="mail_search_query" class="margin-5px-left" />
+	<input type="submit" class="button margin-5px-right" value="<?php echo i18n_message($html_search, ''); ?>" />
 	<input type="hidden" name="subject_only" id="subject_only" value="subject_only" />
 	<input type="hidden" name="start_folder" id="start_folder" value="1" />
 	<input type="hidden" name="max_folders" id="max_folders" value="<?php echo $max_search_folders_per_page; ?>" />

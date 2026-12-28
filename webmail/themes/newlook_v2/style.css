@@ -861,3 +861,17 @@ hr.mailAttachSep {
 .new-version-update-missing {
 	color: red;
 }
+
+.inbox_changed {
+	display: none;
+	color: darkred;
+}
+
+.margin-5px-left {
+	margin-left: 5px;
+}
+
+.margin-5px-right {
+	margin-right: 5px;
+}
+

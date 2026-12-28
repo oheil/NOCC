@@ -6,7 +6,13 @@
                           <table>
                             <tr>
                               <td class="menuOpts left">
-                                <input type="button" class="button" value="<?php echo convertLang2Html($html_select_all); ?>" onselect="InvertCheckedMsgs()" onclick="InvertCheckedMsgs()" />
+                                <input id="inverted-check-h6c" type="button" class="button" value="<?php echo convertLang2Html($html_select_all); ?>" />
+				<script type='text/javascript' <?php echo csp_nonce();?>>
+					var el = document.getElementById('inverted-check-h6c');
+					["click", "select"].forEach(type => {
+						el.addEventListener(type, InvertCheckedMsgs);
+					});
+				</script>
                               </td>
                               <td class="menuOpts center">
                               <?php
@@ -34,7 +40,12 @@
                                   }
                                 ?>
                                 <input type="submit" name="forward_mode" class="button" value="<?php echo $html_forward; ?>" />
-                                <input type="submit" name="delete_mode" class="button" value="<?php echo $html_delete; ?>" onclick="if (confirm('<?php echo $html_del_msg; ?>')) return true; else return false;"/>
+                                <input id="delete-5gf" type="submit" name="delete_mode" class="button" value="<?php echo $html_delete; ?>" />
+				<script type='text/javascript' <?php echo csp_nonce();?>>
+					document.getElementById('delete-5gf').addEventListener('click',function(){
+						if( confirm('<?php echo $html_del_msg; ?>') ) return true; else return false;
+					});
+				</script>
                               </td>
                             </tr>
                           </table>

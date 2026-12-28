@@ -24,7 +24,7 @@
 	?>
 
     <li>
-	<a href="action.php?<?php echo NOCC_Session::getUrlGetSession().$jumpInbox;?>"><?php echo convertLang2Html($html_inbox); ?><span class="inbox_changed" style="display:none;color:darkred;">!</span></a>
+	<a href="action.php?<?php echo NOCC_Session::getUrlGetSession().$jumpInbox;?>"><?php echo convertLang2Html($html_inbox); ?><span class="inbox_changed">!</span></a>
     </li>
     <li class="selected">
       <span><?php echo convertLang2Html($html_msg) ?></span>
