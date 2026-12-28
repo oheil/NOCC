@@ -6,6 +6,7 @@ NOCC 1.9.16
   Misc
     * essentials checks (utils/check.php) into common.php (Oliver Heil).
     * CSRF protection added (Oliver Heil).
+    * CSP added as option, default is 1 = switched on
 
   Bugs
     * Bug #512 : Search window: hide empty folders (Oliver Heil).

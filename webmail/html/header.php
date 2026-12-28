@@ -8,6 +8,22 @@ else
     die('./utils/proxy.php is missing');
 
 header("Content-type: text/html; Charset=UTF-8");
+if( isset($conf->csp_nonce) ) {
+	$policy = "default-src 'none'; "
+		. "script-src 'nonce-{$conf->csp_nonce}' 'strict-dynamic' https: 'unsafe-inline'; "
+		. "style-src 'nonce-{$conf->csp_nonce}' 'unsafe-inline'; "
+		. "img-src 'self' data:; "
+		. "font-src 'self'; "
+		. "connect-src 'self'; "
+		. "media-src 'self'; "
+		. "object-src 'none'; "
+		. "frame-src 'none'; "
+		. "base-uri 'none'; "
+		. "form-action 'self'; "
+		. "frame-ancestors 'none'; "
+		. "upgrade-insecure-requests;";
+	header("Content-Security-Policy: $policy");
+}
 
 // Don't call getPref unless session has been initialised enough for
 // prefs.php to find it's prefs file.
@@ -26,10 +42,10 @@ else {
     <head>
         <title>NOCC - Webmail</title>
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-        <link href="<?php echo $theme->getStylesheet(); ?>" rel="stylesheet" type="text/css" />
-        <link href="<?php echo $theme->getPrintStylesheet(); ?>" rel="stylesheet" media="print" type="text/css" />
+        <link href="<?php echo $theme->getStylesheet(); ?>" <?php echo csp_nonce();?> rel="stylesheet" type="text/css" />
+        <link href="<?php echo $theme->getPrintStylesheet(); ?>" <?php echo csp_nonce();?> rel="stylesheet" media="print" type="text/css" />
         <link href="<?php echo $theme->getFavicon(); ?>" rel="shortcut icon" type="image/x-icon" />
-        <script src="js/nocc.js" type="text/javascript"></script>
+        <script src="js/nocc.js" <?php echo csp_nonce();?> type="text/javascript"></script>
 <?php
   // if message is opened in another window, we reload the opener window
   // (message list), in order to refresh the mail list after a successful 

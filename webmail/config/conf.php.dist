@@ -339,6 +339,13 @@ $conf->column_order = array('6', '1', '7', '2', '3', '4', '5');
 // It must not be left empty.
 $conf->master_key = '';
 
+// Switch on Content Security Policy (csp)
+//   Strict CSP is implemented
+//   Content Security Policy (CSP) is an HTTP response header that lets a
+//   website tell the browser which resources it may load, primarily as a
+//   defense against cross-site scripting (XSS) attacks.
+$conf->csp = 1;
+
 // Preferences, sessions and contacts data directory
 // IMPORTANT: This directory must exist and be writable by the user
 // the webserver is running as (e.g. 'apache', or 'nobody'). For

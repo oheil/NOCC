@@ -1411,6 +1411,19 @@ function highlight_search($data) {
 }
 
 /**
+ * return the csp nonce string or empty if none
+ * @return string
+ */
+function csp_nonce() {
+	global $conf;
+	$r = '';
+	if( isset($conf->csp_nonce) ) {
+		$r = 'nonce="'.htmlspecialchars($conf->csp_nonce,ENT_QUOTES).'"';
+	}
+	return $r;
+}
+
+/**
  * Check if current request is state changing
  * @return bool
  */
@@ -1424,6 +1437,7 @@ function is_state_changing() {
 		(
 			isset($_REQUEST['sname']) && $current_script == 'index.php' && (
 				count($_REQUEST) == 1 ||
+				( isset($_REQUEST['theme']) && isset($_REQUEST['lang']) && count($_REQUEST) == 3 ) ||
 				false
 			)
 		) ||

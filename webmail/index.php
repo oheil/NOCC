@@ -123,7 +123,7 @@ require './html/header.php';
                 <tr>
                   <th><label for="lang"><?php echo $html_lang_label ?></label></th>
                   <td>
-                  <select class="button" name="lang" id="lang" onchange="updateLoginPage('<?php echo NOCC_Session::getUrlGetSession(); ?>')">
+                  <select class="button" name="lang" id="lang">
                   <?php
                   
                   echo '<option value="default"';
@@ -142,6 +142,11 @@ require './html/header.php';
                   }
                   ?>
                   </select>
+                  <script type='text/javascript' <?php echo csp_nonce();?>>
+                         document.getElementById('lang').addEventListener('change',function(){
+                                updateLoginPage('<?php echo NOCC_Session::getUrlGetSession(); ?>');
+                         });
+                  </script>
                   </td>
                 </tr>
                 <?php
@@ -152,7 +157,7 @@ require './html/header.php';
                 <tr>
                 <th><label for="theme"><?php echo $html_theme_label ?></label></th>
                 <td>
-                <select class="button" name="theme" id="theme" onchange="updateLoginPage('<?php echo NOCC_Session::getUrlGetSession(); ?>')">
+                <select class="button" name="theme" id="theme">
                 <?php
                   echo '<option value="default"';
 		if( ! isset($_REQUEST['lang']) || $_REQUEST['lang']=="default" ) {
@@ -171,6 +176,11 @@ require './html/header.php';
                     unset($themes);
                 ?>
                 </select>
+                <script type='text/javascript' <?php echo csp_nonce();?>>
+                       document.getElementById('theme').addEventListener('change',function(){
+                              updateLoginPage('<?php echo NOCC_Session::getUrlGetSession(); ?>');
+                       });
+                </script>
                 </td>
                 </tr>
                 <?php
@@ -208,7 +218,7 @@ require './html/header.php';
               <p><input name="enter" class="button" type="submit" value="<?php echo $html_login ?>" /></p>
             </div>
             </form>
-            <script type="text/javascript">
+            <script type="text/javascript" <?php echo csp_nonce();?>>
             <!--
                 document.getElementById("nocc_webmail_login").user.focus();
                 document.getElementById("nocc_webmail_login").passwd.value='';

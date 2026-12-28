@@ -37,9 +37,13 @@ if (file_exists('./config/conf.php')) {
     }
 }
 else {
-    //TODO: Make error msg translateble and show nicer error...
+    //TODO: Make error msg translatable and show nicer error...
     print("The main configuration file (./config/conf.php) couldn't be found! <p />Please rename the file './config/conf.php.dist' to './config/conf.php'. ");
     die();
+}
+
+if( isset($conf->csp) && $conf->csp ) {
+	$conf->csp_nonce = base64_encode(random_bytes(16));;
 }
 
 require_once './utils/check.php';
