@@ -12,7 +12,7 @@
  * @package    NOCC
  * @subpackage Translations
  * @license    http://www.gnu.org/licenses/ GNU General Public License
- * @version    SVN: $Id: fa.php 3247 2026-10-26 12:03:05Z translatewiki $
+ * @version    SVN: $Id: fa.php 3255 2026-12-24 12:03:43Z translatewiki $
  */
 /** Persian (فارسی)
  * 
@@ -62,7 +62,7 @@ $html_theme_label = 'پوسته';
 $html_welcome = 'به %1$s خوش آمدید';
 $html_login = 'ورود به سامانه';
 $html_user_label = 'کاربر:';
-$html_passwd_label = 'رمز عبور:';
+$html_passwd_label = 'گذرواژه:';
 $html_submit = 'ارسال';
 $html_help = 'راهنما';
 $html_server_label = 'سرور :';

@@ -12,7 +12,7 @@
  * @package    NOCC
  * @subpackage Translations
  * @license    http://www.gnu.org/licenses/ GNU General Public License
- * @version    SVN: $Id: lb.php 3252 2026-12-10 12:03:34Z translatewiki $
+ * @version    SVN: $Id: lb.php 3255 2026-12-24 12:03:43Z translatewiki $
  */
 /** Luxembourgish (Lëtzebuergesch)
  * 
@@ -183,7 +183,7 @@ $html_fd_filename = '%1$s eroflueden';
 $html_fd_mailcount = 'Et {{PLURAL:$1|0=ass keng E-Mail|1=ass eng E-Mail|si(nn) %1$d E-Mailen}} am Folder.';
 $html_fd_filesize = 'Gréisst %1$d';
 $html_fd_skipcount = 'mat %1$d E-Mailen';
-$reset_clicked = 'Wëllt Dir dëse Formulaire wierklech eidelmaachen?';
+$reset_clicked = 'Wëllt Dir dëse Formulaire wierklech eidel maachen?';
 $html_collect_option0 = 'Ni';
 $html_collect_option3 = 'Ëmmer';
 $html_version_message1 = 'Mir benotzen déi lescht Versioun';
