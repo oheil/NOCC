@@ -141,10 +141,7 @@ if( $state_ok ) {
 	try {
 		$file_list=array(
 			'action.php',
-			'ckeditor.php',
 			'ckeditor5.php',
-			//'ckeditor_php4.php',
-			//'ckeditor_php5.php',
 			'addcgipath.sh',
 			'common.php',
 			'contacts_manager.php',
@@ -164,12 +161,17 @@ if( $state_ok ) {
 			'search.php',
 			'none.png',
 			);
+		if( is_file('ckeditor.php') ) {
+			$file_list=array_merge($file_list,["ckeditor.php"]);
+		}
 		$file_list=array_merge($file_list,recursive_directory("htmlpurifier","/^.*(?<!\.$)(?<!\.\.$)(?<!~)(?<!\.htaccess)$/i"));
 		$file_list=array_merge($file_list,["htmlpurifier"]);
 		$file_list=array_merge($file_list,recursive_directory("ckeditor5","/^.*(?<!\.$)(?<!\.\.$)(?<!~)(?<!\.htaccess)$/i"));
 		$file_list=array_merge($file_list,["ckeditor5"]);
-		$file_list=array_merge($file_list,recursive_directory("ckeditor","/^.*(?<!\.$)(?<!\.\.$)(?<!~)(?<!\.htaccess)$/i"));
-		$file_list=array_merge($file_list,["ckeditor"]);
+		if( is_dir("ckeditor") ) {
+			$file_list=array_merge($file_list,recursive_directory("ckeditor","/^.*(?<!\.$)(?<!\.\.$)(?<!~)(?<!\.htaccess)$/i"));
+			$file_list=array_merge($file_list,["ckeditor"]);
+		}
 		$file_list=array_merge($file_list,recursive_directory("classes","/^.*(?<!\.$)(?<!\.\.$)(?<!~)(?<!\.htaccess)$/i"));
 		$file_list=array_merge($file_list,["classes"]);
 		$file_list=array_merge($file_list,recursive_directory("config","/^.*(?<!\.$)(?<!\.\.$)(?<!~)(?<!\.htaccess)(?<!conf.php)$/i"));
@@ -511,14 +513,25 @@ else {
 		$file_list=array(
 			'ckeditor_php4.php',
 			'ckeditor_php5.php',
+			'ckeditor.php',
+			'ckeditor',
+			'config/ckeditor_config.js',
 		);
 		foreach($file_list as $file) {
-			if( file_exists($file) ) {
+			if( is_file($file) ) {
 				if( ! unlink($file) ) {
 					echo '<p class="new-version-update-missing">Failed to remove deprecated file: '.$file.'. Try manually.</p>';
 				}			
 				else {
 					echo '<p class="new-version-update-ok">File '.$file.' removed.</p>';
+				}
+			}
+			if( is_dir($file) ) {
+				if( delTree($file) ) {
+					echo '<p class="new-version-update-ok">Directory '.$file.' removed.</p>';
+				}
+				else {
+					echo '<p class="new-version-update-missing">Failed to remove deprecated directory: '.$file.'. Try manually.</p>';
 				}
 			}
 		}

@@ -42,6 +42,20 @@ class HTMLPurifier_URIScheme_cid extends HTMLPurifier_URIScheme {
 }
 HTMLPurifier_URISchemeRegistry::instance()->register("cid", new HTMLPurifier_URIScheme_cid());
 
+/**
+ * recursivle delete a directory
+ * @param string $dir directory
+ * @return true/false success
+ */
+function delTree($dir) {
+	if( is_dir("$dir") && !is_link("$dir") ) {
+		$files = array_diff(scandir($dir), array('.','..'));
+		foreach ($files as $file) {
+			( is_dir("$dir/$file") ) ? delTree("$dir/$file") : unlink("$dir/$file");
+		}
+	}
+	return rmdir($dir);
+}
 
 /**
  * recursivle traverse a directory and return an array of all files and directories

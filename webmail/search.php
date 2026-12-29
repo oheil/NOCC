@@ -550,7 +550,7 @@ function search_folder($folder,$msq) {
 			$match = $match || preg_match($query,$haystack);
 			$haystack = $tmp['time'];
 			$match = $match || preg_match($query,$haystack);
-			if( $_SESSION['subject_only'] == 0 ) {
+			if( ! isset($_SESSION['subject_only']) || $_SESSION['subject_only'] == 0 ) {
 				$content = "";
 				try {
 					$attachmentParts = null;

@@ -541,10 +541,10 @@ $conf->msg_per_page = '25';
 // Theme handling: allows users to choose a theme on the login page
 $conf->use_theme = true;
 
-// Use ckeditor5 for composing html mail if set to true
-// otherwise use ckeditor4
-//   this is an experimental feature
-$conf->ckeditor5 = false;
+// ckeditor4 is not supported anymore (because of incompatibility wih CSP)
+// Use ckeditor5 for composing html mail if true
+//   fallback is plain html textarea
+$conf->ckeditor5 = true;
 
 // Allow RSS feeds globally if set to true, default is false
 //  if set to false, it overwrites an optional domain specific setting

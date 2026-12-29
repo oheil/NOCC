@@ -201,16 +201,7 @@
        <td>&nbsp;</td>
        <td class="sendData">
 	<?php
-		//if (!NOCC_Session::getSendHtmlMail() || !file_exists('ckeditor.php')) {
-		if ( NOCC_Session::getSendHtmlMail() && file_exists('ckeditor.php') && ! $conf->ckeditor5 ) {
-			// use ckeditor4
-			include 'ckeditor.php';
-			$oCKEditor = new CKEditor();
-			$oCKEditor->basePath = 'ckeditor/';
-			$oCKEditor->config['customConfig'] = $conf->base_url . 'config/ckeditor_config.js';
-			$oCKEditor->editor('mail_body', isset($mail_body) ? $mail_body : '');
-		}
-		else if( NOCC_Session::getSendHtmlMail() && file_exists('ckeditor5/ckeditor.js') && file_exists('ckeditor5.php') && $conf->ckeditor5 ) {
+		if( NOCC_Session::getSendHtmlMail() && file_exists('ckeditor5.php') && $conf->ckeditor5 ) {
 			// use ckeditor5
 			print('<textarea id="mail_body" name="mail_body" cols="82" rows="20">');
 			$ckeditor5_mb='';
@@ -227,6 +218,7 @@
 				//$ckeditor5_mb=str_replace("\r","",$ckeditor5_mb);
 				//$ckeditor5_mb=str_replace("\n","<br />",$ckeditor5_mb);
 			}
+			printf("%s",htmlspecialchars($ckeditor5_mb, ENT_QUOTES, 'UTF-8'));
 			print('</textarea>');
 
 			include "ckeditor5.php";
