@@ -191,8 +191,14 @@ if (count($big_list) > 1) {
              <?php
 		if( NOCC_Session::getSendHtmlMail() && file_exists('ckeditor5.php') && $conf->ckeditor5 ) {
 			// use ckeditor5
-			print('<textarea id="mail_body" name="mail_body" cols="82" rows="20">');
+			print('<textarea id="mail_body" name="signature" cols="82" rows="20">');
 			$ckeditor5_mb=$user_prefs->getSignature();
+			if( isset($_SESSION['cke5_prefsave']) && ! empty($_SESSION['cke5_prefsave']) && isset($_SESSION['cke5_preftimeout']) && $_SESSION['cke5_preftimeout'] > time() ) {
+				$ckeditor5_mb=$_SESSION['cke5_prefsave'];
+			}
+			else {
+				$_SESSION['cke5_prefsave']='';
+			}
 			printf("%s",htmlspecialchars($ckeditor5_mb, ENT_QUOTES, 'UTF-8'));
 			print('</textarea>');
 			include "ckeditor5.php";

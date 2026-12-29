@@ -128,6 +128,8 @@ switch ($_REQUEST['sendaction']) {
 	if( isset($_SESSION['send_backup']) && $_SESSION['nocc_domainnum']==$_SESSION['send_backup']['nocc_domainnum'] ) {
 		unset($_SESSION['send_backup']);
 	}
+	$_SESSION['cke5_mailsave']='';
+	$_SESSION['cke5_mailtimeout']=0;
 	clear_attachments();
 
 	require_once './utils/proxy.php';
@@ -288,6 +290,8 @@ switch ($_REQUEST['sendaction']) {
 		if( isset($_SESSION['send_backup']) && $_SESSION['nocc_domainnum']==$_SESSION['send_backup']['nocc_domainnum'] ) {
 			unset($_SESSION['send_backup']);
 		}
+		$_SESSION['cke5_mailsave']='';
+		$_SESSION['cke5_mailtimeout']=0;
 		clear_attachments();
             // Redirect user to inbox
             require_once './utils/proxy.php';

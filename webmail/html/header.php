@@ -9,12 +9,16 @@ else
 
 header("Content-type: text/html; Charset=UTF-8");
 if( isset($conf->csp_nonce) ) {
+	$allow = '';
+	if( isset($conf->ckeditor5) && $conf->ckeditor5 ) {
+		$allow = ' https://cdn.ckeditor.com';
+	}
 	$policy = "default-src 'none'; "
 		. "script-src 'nonce-{$conf->csp_nonce}' 'strict-dynamic' https: 'unsafe-inline'; "
 		. "style-src 'nonce-{$conf->csp_nonce}' 'unsafe-inline'; "
 		. "img-src 'self' data:; "
 		. "font-src 'self'; "
-		. "connect-src 'self'; "
+		. "connect-src 'self'".$allow."; "
 		. "media-src 'self'; "
 		. "object-src 'none'; "
 		. "frame-src 'none'; "

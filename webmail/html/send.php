@@ -32,7 +32,14 @@
 ?>
 <div class="send">
 <!-- If 'file_uploads=Off', we must set formtype to "normal" otherwise it won't work -->
-<form id="sendform" enctype="<?php echo (ini_get("file_uploads")) ? "multipart/form-data" : "normal" ?>" method="post" onsubmit="return(validate(this));" action="send.php?<?php echo NOCC_Session::getUrlGetSession();?>&action=<?php echo $req_action;?>&mail=<?php echo $req_mail;?>&display_images=<?php echo $req_display_images;?>">
+<form id="sendform" enctype="<?php echo (ini_get("file_uploads")) ? "multipart/form-data" : "normal" ?>" method="post" action="send.php?<?php echo NOCC_Session::getUrlGetSession();?>&action=<?php echo $req_action;?>&mail=<?php echo $req_mail;?>&display_images=<?php echo $req_display_images;?>">
+	<script type='text/javascript' <?php echo csp_nonce();?>>
+		document.getElementById('sendform').addEventListener('submit',function(e){
+			if( ! validate(this) ) {
+				e.preventDefault();;
+			}
+		});
+	</script>
 	<input type="hidden" name="csrf_nonce" value="<?php echo $csrf_nonce; ?>" />
 <?php 
     if (isset($broken_forwarding) && !($broken_forwarding)) {
@@ -54,9 +61,9 @@
 ?>
 
     <p class="sendButtons">
-      <input type="submit" class="button" onclick="btnClicked=this" name="sendaction" value="<?php echo $html_send ?>" />
+      <input id="sendaction-kc7" type="submit" class="button" name="sendaction" value="<?php echo $html_send ?>" />
       &nbsp;&nbsp;
-      <input type="submit" class="button" onclick="btnClicked=this" name="sendaction" value="<?php echo $html_cancel ?>" />
+      <input id="sendaction-h7c" type="submit" class="button" name="sendaction" value="<?php echo $html_cancel ?>" />
     </p>
     <table>
       <tr>
@@ -78,7 +85,7 @@
        <td class="sendData">
          <input class="button" type="text" name="mail_to" id="mail_to" size="60" value="<?php echo (isset($mail_to) ? stripslashes(htmlspecialchars($mail_to,ENT_COMPAT | ENT_SUBSTITUTE)) : ''); ?>" />
          <?php if ($conf->prefs_dir && isset($conf->contact_number_max) && $conf->contact_number_max != 0 ) { ?>
-           <a href="javascript:void(0);" onclick="window.open('contacts.php?<?php echo NOCC_Session::getUrlGetSession();?>&field=mail_to&amp;<?php echo NOCC_Session::getUrlQuery(); ?>','','scrollbars=yes,resizable=yes,width=<?php echo (isset($user_prefs->new_window_width)) ? $user_prefs->new_window_width : 900; ?>,height=<?php echo (isset($user_prefs->new_window_height)) ? $user_prefs->new_window_height : 400; ?>')"><?php echo $html_select_contacts ?></a>
+           <a id="contacts-fc4" name="mail_to" href=""><?php echo $html_select_contacts ?></a>
          <?php } ?>
        </td>
      </tr>
@@ -87,7 +94,7 @@
        <td class="sendData">
          <input class="button" type="text" name="mail_cc" id="mail_cc" size="60" value="<?php echo (isset($mail_cc) ? htmlspecialchars($mail_cc,ENT_COMPAT | ENT_SUBSTITUTE) : '') ?>" />
          <?php if ($conf->prefs_dir && isset($conf->contact_number_max) && $conf->contact_number_max != 0 ) { ?>
-            <a href="javascript:void(0);" onclick="window.open('contacts.php?<?php echo NOCC_Session::getUrlGetSession();?>&field=mail_cc&amp;<?php echo NOCC_Session::getUrlQuery(); ?>','','scrollbars=yes,resizable=yes,width=<?php echo (isset($user_prefs->new_window_width)) ? $user_prefs->new_window_width : 900; ?>,height=<?php echo (isset($user_prefs->new_window_height)) ? $user_prefs->new_window_height : 400; ?>')"><?php echo $html_select_contacts ?></a>
+            <a id="contacts-k2g" name="mail_cc" href=""><?php echo $html_select_contacts ?></a>
          <?php } ?>
        </td>
      </tr>
@@ -96,7 +103,7 @@
        <td class="sendData">
          <input class="button" type="text" name="mail_bcc" id="mail_bcc" size="60" value="<?php echo (isset($mail_bcc) ? htmlspecialchars($mail_bcc,ENT_COMPAT | ENT_SUBSTITUTE) : '') ?>" />
          <?php if ($conf->prefs_dir && isset($conf->contact_number_max) && $conf->contact_number_max != 0 ) { ?>
-           <a href="javascript:void(0);" onclick="window.open('contacts.php?<?php echo NOCC_Session::getUrlGetSession();?>&field=mail_bcc&amp;<?php echo NOCC_Session::getUrlQuery(); ?>','','scrollbars=yes,resizable=yes,width=<?php echo (isset($user_prefs->new_window_width)) ? $user_prefs->new_window_width : 900; ?>,height=<?php echo (isset($user_prefs->new_window_height)) ? $user_prefs->new_window_height : 400; ?>')"><?php echo $html_select_contacts ?></a>
+           <a id="contacts-9nd" name="mail_bcc" href=""><?php echo $html_select_contacts ?></a>
          <?php } ?>
        </td>
      </tr>
@@ -112,7 +119,7 @@
        <td class="sendLabel"><label for="mail_att"><?php echo $html_att_label ?></label></td>
        <td class="sendData">
          <input class="button" type="file" name="mail_att" id="mail_att" size="40" value="" />
-         <input type="submit" class="button" onclick="btnClicked=this" name="sendaction" value="<?php echo $html_attach ?>" />
+         <input id="sendaction-my3" type="submit" class="button" name="sendaction" value="<?php echo $html_attach ?>" />
        </td>
      </tr>
      <?php } ?>
@@ -167,7 +174,7 @@
                 }
                 echo '<tr>';
                 echo '<th colspan="2">';
-                echo '<input type="submit" class="button" onclick="btnClicked=this" name="sendaction" value="' . $html_attach_delete . '" />';
+                echo '<input id="sendaction-hg4" type="submit" class="button" name="sendaction" value="' . $html_attach_delete . '" />';
                 echo '</th>';
                 // FIXME: this should be in one message with $totalsize as a parameter
                 echo '<th>' . $totalsize . ' ' . $html_kb . '</th>';
@@ -210,13 +217,19 @@
 				//print( htmlspecialchars($mail_body,ENT_COMPAT | ENT_SUBSTITUTE) );
 				//$ckeditor5_mb=htmlspecialchars($mail_body,ENT_COMPAT | ENT_SUBSTITUTE);
 				$ckeditor5_mb=$mail_body;
-				$ckeditor5_mb=preg_replace("/<pre style=\"overflow:auto\">/","<pre data-language=\"Plain text\" spellcheck=\"false\"><code class=\"language-plaintext\">",$ckeditor5_mb);
-				$ckeditor5_mb=preg_replace("/<\/pre>/","</code></pre>",$ckeditor5_mb);
-				$ckeditor5_mb=str_replace("\r","\\r",$ckeditor5_mb);
-				$ckeditor5_mb=str_replace("\n","\\n",$ckeditor5_mb);
-				$ckeditor5_mb=str_replace("'","\'",$ckeditor5_mb);
+				//$ckeditor5_mb=preg_replace("/<pre style=\"overflow:auto\">/","<pre data-language=\"Plain text\" spellcheck=\"false\"><code class=\"language-plaintext\">",$ckeditor5_mb);
+				//$ckeditor5_mb=preg_replace("/<\/pre>/","</code></pre>",$ckeditor5_mb);
+				//$ckeditor5_mb=str_replace("\r","\\r",$ckeditor5_mb);
+				//$ckeditor5_mb=str_replace("\n","\\n",$ckeditor5_mb);
+				//$ckeditor5_mb=str_replace("'","\'",$ckeditor5_mb);
 				//$ckeditor5_mb=str_replace("\r","",$ckeditor5_mb);
 				//$ckeditor5_mb=str_replace("\n","<br />",$ckeditor5_mb);
+			}
+			if( isset($_SESSION['cke5_mailsave']) && ! empty($_SESSION['cke5_mailsave']) && isset($_SESSION['cke5_mailtimeout']) && $_SESSION['cke5_mailtimeout'] > time() ) {
+				$ckeditor5_mb=$_SESSION['cke5_mailsave'];
+			}
+			else {
+				$_SESSION['cke5_mailsave']='';
 			}
 			printf("%s",htmlspecialchars($ckeditor5_mb, ENT_QUOTES, 'UTF-8'));
 			print('</textarea>');
@@ -231,15 +244,30 @@
      </tr>
    </table>
     <p class="sendButtons">
-      <input type="submit" class="button" onclick="btnClicked=this" name="sendaction" value="<?php echo $html_send ?>" />
+      <input id="sendaction-vf3" type="submit" class="button" name="sendaction" value="<?php echo $html_send ?>" />
       &nbsp;&nbsp;
-      <input type="submit" class="button" onclick="btnClicked=this" name="sendaction" value="<?php echo $html_cancel ?>" />
+      <input id="sendaction-l6h" type="submit" class="button" name="sendaction" value="<?php echo $html_cancel ?>" />
     </p>
   </form>
 </div>
 
-<script type="text/javascript">
+<script type="text/javascript" <?php echo csp_nonce();?>>
 <!--
+
+document.querySelectorAll('#sendaction-kc7, #sendaction-h7c, #sendaction-my3, #sendaction-hg4, #sendaction-vf3, #sendaction-l6h').forEach(el => {
+	el.addEventListener('click',function(){
+		btnClicked=this;
+	});
+});
+
+document.querySelectorAll('#contacts-fc4, #contacts-k2g, #contacts-9nd').forEach(el => {
+	el.addEventListener('click',function(e){
+		e.preventDefault();
+		name=this.name;
+		window.open('contacts.php?<?php echo NOCC_Session::getUrlGetSession();?>&field='+name+'&amp;<?php echo NOCC_Session::getUrlQuery(); ?>','','scrollbars=yes,resizable=yes,width=<?php echo (isset($user_prefs->new_window_width)) ? $user_prefs->new_window_width : 900; ?>,height=<?php echo (isset($user_prefs->new_window_height)) ? $user_prefs->new_window_height : 400; ?>');
+	});
+});
+
 var btnClicked;
 
 function validate(f) 

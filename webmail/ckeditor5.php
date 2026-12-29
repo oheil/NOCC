@@ -13,26 +13,72 @@
  * @version    SVN: $Id: ckeditor5.php 2835 2019-11-15 16:15:51Z oheil $
  */
 
-print("\n".'<link rel="stylesheet" href="ckeditor5/ckeditor5/ckeditor5.css" />');
-print("\n".'<link rel="stylesheet" href="ckeditor5/ckeditor5/ckeditor5-editor.css" />');
-print("\n".'<link rel="stylesheet" href="ckeditor5/ckeditor5/ckeditor5-content.css" />');
-print("\n".'<script src="ckeditor5/ckeditor5/ckeditor5.umd.js"></script>');
+require_once './common.php';
+
+$csrf_nonce="";
+if( isset($_SESSION['csrf_nonce']) ) {
+        $csrf_nonce=$_SESSION['csrf_nonce'];
+}
+
+$json = trim(file_get_contents("php://input"));
+$json_data = json_decode($json, true);
+if( isset($json_data['ajx_data']) ) {
+	$ajx_data = $json_data['ajx_data'];
+	// CSRF protection
+	if( $ajx_data == 1 && ! isset($_REQUEST['ajx']) ) {
+		error_log("NOCC: ckeditor5.php: ajx_data without ajx set, needed for CSRF protection, exit.");
+		exit;
+	}
+	if( isset($json_data['data']) ) {
+		$data = $json_data['data'];
+		$name = $json_data['name'];
+		if( $name == "signature" ) {
+			//$_SESSION['cke5_prefsave']=htmlentities($data,ENT_COMPAT,'UTF-8');
+			$_SESSION['cke5_prefsave']=$data;
+			$_SESSION['cke5_preftimeout']=time()+30;
+		}
+		if( $name == "mail_body" ) {
+			//$_SESSION['cke5_mailsave']=htmlentities($data,ENT_COMPAT,'UTF-8');
+			$_SESSION['cke5_mailsave']=$data;
+			$_SESSION['cke5_mailtimeout']=time()+30;
+		}
+	}
+	echo json_encode((object)[]);
+	return;
+}
+
+print("\n".'<link rel="stylesheet" href="ckeditor5/ckeditor5/ckeditor5.css" '.csp_nonce().'></script>');
+print("\n".'<link rel="stylesheet" href="ckeditor5/ckeditor5/ckeditor5-editor.css" '.csp_nonce().'></script>');
+print("\n".'<link rel="stylesheet" href="ckeditor5/ckeditor5/ckeditor5-content.css" '.csp_nonce().'></script>');
+print("\n".'<script src="ckeditor5/ckeditor5/ckeditor5.umd.js" '.csp_nonce().'></script>');
 $lang="''";
 if( is_file("ckeditor5/ckeditor5/translations/".$_SESSION['nocc_lang'].".umd.js") ) {
-	print("\n".'<script src="ckeditor5/ckeditor5/translations/'.$_SESSION['nocc_lang'].'.umd.js"></script>');
+	print("\n".'<script src="ckeditor5/ckeditor5/translations/'.$_SESSION['nocc_lang'].'.umd.js" '.csp_nonce().'></script>');
 	$lang="'de'";
 }
-print("\n".'<script type="text/javascript">');
+print("\n".'<script type="text/javascript" '.csp_nonce().'>');
 print("\n");
 ?>
-// The two functions below are only example code and not working yet
-//   see https://ckeditor.com/docs/ckeditor5/latest/features/autosave.html
 function saveData( data ) {
 	return new Promise( resolve => {
 		setTimeout( () => {
 			/* console.log( 'Saved', data ); */
-			resolve();
-		}, "not implemented" );
+			var el = document.getElementById("mail_body");
+			var name = el.name;
+			var url = 'ckeditor5.php?ajx=1&<?php echo NOCC_Session::getUrlGetSession(); ?>';
+			var postdata = {data: data, ajx_data: 1, name: name};
+			fetch(url, {
+				method: 'POST',
+				body: JSON.stringify(postdata),
+				headers:{
+					'X-NOCC-CSRF': '<?php echo $csrf_nonce; ?>',
+					'Content-Type': 'application/json'
+				}
+			}).then(res => res.json())
+			.then( response => {
+				resolve();
+			});
+		}, "timeout" );
 	} );
 }
 function displayStatus( editor ) {
@@ -80,8 +126,6 @@ const {
 	MediaEmbed,
 	MediaEmbedStyle,
 	MediaEmbedToolbar,
-	Markdown,
-	PasteFromMarkdownExperimental,
 	Code,
 	Subscript,
 	Superscript,
@@ -114,6 +158,7 @@ const editorConfig = {
 			'|',
 			'sourceEditing',
 			'showBlocks',
+			'textPartLanguage',
 			'|',
 			'heading',
 			'style',
@@ -126,9 +171,17 @@ const editorConfig = {
 			'bold',
 			'italic',
 			'underline',
+			'strikethrough',
+			'subscript',
+			'superscript',
+			'code',
 			'|',
+			'emoji',
+			'horizontalLine',
 			'link',
 			'uploadImage',
+			'insertImageViaUrl',
+			'mediaEmbed',
 			'insertTable',
 			'highlight',
 			'blockQuote',
@@ -142,7 +195,7 @@ const editorConfig = {
 			'outdent',
 			'indent'
 		],
-		shouldNotGroupWhenFull: false
+		shouldNotGroupWhenFull: true
 	},
 	plugins: [
 		AdjacentListsSupport,
@@ -182,12 +235,10 @@ const editorConfig = {
 		Link,
 		LinkImage,
 		List,
-		Markdown,
 		MediaEmbed,
 		MediaEmbedStyle,
 		MediaEmbedToolbar,
 		Paragraph,
-		PasteFromMarkdownExperimental,
 		PlainTableOutput,
 		ShowBlocks,
 		SourceEditing,

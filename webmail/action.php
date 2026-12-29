@@ -474,6 +474,8 @@ switch($action) {
             if (isset($_REQUEST['reply_leadin']))
                 $user_prefs->reply_leadin = NOCC_Request::getStringValue('reply_leadin');
             if (isset($_REQUEST['signature']))
+		$_SESSION['cke5_prefsave']='';
+		$_SESSION['cke5_preftimeout']=0;
                 if (NOCC_Request::getBoolValue('html_mail_send')) {
                     $user_prefs->setSignature($_REQUEST['signature']);
                 } else {

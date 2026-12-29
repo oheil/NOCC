@@ -1,6 +1,6 @@
 /**
  * This configuration was generated using the CKEditor 5 Builder. You can modify it anytime using this link:
- * https://builder.ckeditor.com/#installation/NoRgLANARAzAdANjmK0CsAOMCAMOGZgBMA7GAJzFhhpF0z4ZqYzklE4xHnMg7ZEwGBCRIJUUAKYA7VDgigI8+SAiqcAXWgAzGACMSGHNqgagA===
+ * https://builder.ckeditor.com/#installation/NoRgLANARAzAdANjmK0CsAOMCAMOGZgBMA7GAJzFhhpF0z5YZELkgkELt4LYtpgSIIqigBTAHaocEUBBkyQEJSAC60DCDE4ARgEMEUVUA===
  */
 
 import {
@@ -42,13 +42,9 @@ import {
 	Table,
 	Alignment,
 	Underline,
-	SourceEditing,
-	HtmlComment,
 	MediaEmbed,
 	MediaEmbedStyle,
 	MediaEmbedToolbar,
-	Markdown,
-	PasteFromMarkdownExperimental,
 	Code,
 	Subscript,
 	Superscript,
@@ -61,6 +57,8 @@ import {
 	ImageCaption,
 	TodoList,
 	ShowBlocks,
+	SourceEditing,
+	HtmlComment,
 	TextPartLanguage
 } from 'ckeditor5';
 
@@ -83,6 +81,7 @@ const editorConfig = {
 			'|',
 			'sourceEditing',
 			'showBlocks',
+			'textPartLanguage',
 			'|',
 			'heading',
 			'style',
@@ -95,9 +94,17 @@ const editorConfig = {
 			'bold',
 			'italic',
 			'underline',
+			'strikethrough',
+			'subscript',
+			'superscript',
+			'code',
 			'|',
+			'emoji',
+			'horizontalLine',
 			'link',
 			'uploadImage',
+			'insertImageViaUrl',
+			'mediaEmbed',
 			'insertTable',
 			'highlight',
 			'blockQuote',
@@ -151,12 +158,10 @@ const editorConfig = {
 		Link,
 		LinkImage,
 		List,
-		Markdown,
 		MediaEmbed,
 		MediaEmbedStyle,
 		MediaEmbedToolbar,
 		Paragraph,
-		PasteFromMarkdownExperimental,
 		PlainTableOutput,
 		ShowBlocks,
 		SourceEditing,
