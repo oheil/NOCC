@@ -8,6 +8,8 @@ else
     die('./utils/proxy.php is missing');
 
 header("Content-type: text/html; Charset=UTF-8");
+csp_send_header();
+/*
 if( isset($conf->csp_nonce) ) {
 	$allow = '';
 	if( isset($conf->ckeditor5) && $conf->ckeditor5 ) {
@@ -28,6 +30,7 @@ if( isset($conf->csp_nonce) ) {
 		. "upgrade-insecure-requests;";
 	header("Content-Security-Policy: $policy");
 }
+*/
 
 // Don't call getPref unless session has been initialised enough for
 // prefs.php to find it's prefs file.

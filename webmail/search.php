@@ -90,6 +90,8 @@ if( isset($conf->allow_js_folder_search) && ! $conf->allow_js_folder_search ) {
 	$use_ajax_js=false;
 }
 
+$found_email_counter=0;
+
 if( $ajx_search == 0 ) {
 	try {
 		$pop = new nocc_imap();
@@ -105,16 +107,17 @@ if( $ajx_search == 0 ) {
 	$pop->logout();
 
 	header("Content-type: text/html; Charset=UTF-8");
+	csp_send_header();
 ?>
 
 <!DOCTYPE html>
 <html lang="<?php echo $lang ?>">
 <head>
   <title>NOCC - Webmail - <?php echo i18n_message($html_search,''); ?></title>
-  <link href="<?php echo $theme->getStylesheet(); ?>" rel="stylesheet" type="text/css" />
+  <link href="<?php echo $theme->getStylesheet(); ?>" rel="stylesheet" type="text/css" <?php echo csp_nonce();?> />
   <link href="<?php echo $theme->getFavicon(); ?>" rel="shortcut icon" type="image/x-icon" />
   <meta content="text/html; charset=UTF-8" http-equiv="Content-Type" />
-<style>
+<style <?php echo csp_nonce();?>>
 .loader {
     width: 48px;
     height: 48px;
@@ -146,8 +149,52 @@ if( $ajx_search == 0 ) {
 .folder_empty {
 	display:var(--display-empty);
 }
+.search_menu {
+	position:fixed;
+	top:0;
+	left:0;
+	right:0;
+	height:180px;
+	z-index:998;
+	background-color:#ffffff;
+}
+.search_progress {
+	text-align:center;
+	position:fixed;
+	top:0;
+	right:0;
+	width:200px;
+	height:180px;
+	z-index:998;
+	background-color:#ffffff;
+}
+.search_center {
+	text-align:center;
+}
+.search_right {
+	text-align:right;
+}
+.search_left5px {
+	margin-left:5px;
+}
+.search_right5px {
+	margin-right:5px;
+}
+.search_top180px {
+	padding: .3em 0;
+	padding-top:180px;
+}
+div.search_top180px table {
+  width: 100%
+}
+.search_top5px {
+	padding-top:5px;
+}
+.search_display_none {
+	display:none;
+}
 </style>
-<script type="text/javascript">
+<script type="text/javascript" <?php echo csp_nonce();?>>
 	function toggle_checkbox(id) {
 		el=document.getElementById(id);
 		if(el){
@@ -181,15 +228,27 @@ if( $ajx_search == 0 ) {
 
 <div class="search">
 
-<div style="position:fixed;top:0;left:0;right:0;height:180px;z-index:998;background-color:#ffffff;">
-<h1 style="text-align:center;"><?php echo i18n_message($html_search,''); ?></h1>
+<div class="search_menu">
+<h1 class="search_center"><?php echo i18n_message($html_search,''); ?></h1>
 
-<form name="mail_search" id="mail_search" action="javascript:;" method="post" onsubmit="document.getElementById('messageList').innerHTML='';document.body.style.cursor = 'wait';form=document.getElementById('mail_search');sq=document.getElementById('mail_search_query').value;form.action='search.php?<?php echo NOCC_Session::getUrlGetSession();?>&<?php echo NOCC_Session::getUrlQuery(); ?>&mail_search_query='+sq;form.submit();return false;" target="_self">
-<input id="mail_search_query" name="mail_search_query" style="margin-left:5px;" value="<?php echo $msq; ?>" />
-<input type="submit" class="button" value="<?php echo i18n_message($html_search, ''); ?>" style="margin-right:5px;" />
+<form name="mail_search" id="mail_search" action="" method="post" target="_self">
+<script type='text/javascript' <?php echo csp_nonce();?>>
+	document.getElementById('mail_search').addEventListener('submit',function(e){
+		e.preventDefault();
+		document.getElementById('messageList').innerHTML='';
+		document.body.style.cursor = 'wait';
+		form=document.getElementById('mail_search');
+		sq=document.getElementById('mail_search_query').value;
+		form.action='search.php?<?php echo NOCC_Session::getUrlGetSession();?>&<?php echo NOCC_Session::getUrlQuery(); ?>&mail_search_query='+sq;
+		form.submit();
+		return false;
+	});
+</script>
+<input id="mail_search_query" name="mail_search_query" class="search_left5px" value="<?php echo $msq; ?>" />
+<input type="submit" class="button search_right5px" value="<?php echo i18n_message($html_search, ''); ?>" />
 <label for="subject_only"><input type="checkbox" name="subject_only" id="subject_only" value="subject_only" <?php echo $subject_only; ?>/><?php echo $html_subject_only; ?></label>
 <?php if( $is_imap ) { ?>
-<label for="all_folders"><input type="checkbox" name="all_folders" id="all_folders" value="all_folders" <?php if(0){ ?>onclick="el=document.getElementById('folder');if(el){if(this.checked){el.disabled=1;}else{el.disabled=0;}};el2=document.getElementById('max_folders');if(el2){if(this.checked){el2.disabled=0;}else{el2.disabled=1;}};<?php } ?>" <?php echo $all_folders; ?>/><?php echo $html_all_folders; ?></label>
+<label for="all_folders"><input type="checkbox" name="all_folders" id="all_folders" value="all_folders" <?php echo $all_folders; ?>/><?php echo $html_all_folders; ?></label>
 <?php echo $pop->html_folder_select('folder',$search_folder); ?>
 <input type="hidden" name="start_folder" id="start_folder" value="<?php echo $start_folder; ?>" />
 <?php
@@ -199,39 +258,59 @@ if( ! $use_ajax_js ) {
 }
 ?>
 <?php } ?>
-
-<?php if(0){ ?>
-<script type="text/javascript">
-	elso=document.getElementById('all_folders');
-	el=document.getElementById('folder');
-	if(elso&&el){if(elso.checked){el.disabled=1;}else{el.disabled=0;}};
-</script>
-<?php } ?>
-
 </form>
 
-<div style="text-align:center;">
-<h2 style="text-align:center;"><?php echo i18n_message($html_search_result,''); ?></h2>
+<div class="search_center">
+<h2 class="search_center"><?php echo i18n_message($html_search_result,''); ?></h2>
 <h3>
-<input type="checkbox" name="hide_empty" id="hide_empty" value="hide_empty" onclick="set_empty_style('hide_empty');" />
-<a href="" onclick="toggle_checkbox('hide_empty');set_empty_style('hide_empty');return false;"><?php echo convertLang2Html($html_hide_empty); ?></a>
+<input type="checkbox" name="hide_empty" id="hide_empty" value="hide_empty" />
+<script type='text/javascript' <?php echo csp_nonce();?>>
+	document.getElementById('hide_empty').addEventListener('click',function(e){
+		set_empty_style('hide_empty');
+	});
+</script>
+<a id="toggle-hide-hx7" href=""><?php echo convertLang2Html($html_hide_empty); ?></a>
+<script type='text/javascript' <?php echo csp_nonce();?>>
+	document.getElementById('toggle-hide-hx7').addEventListener('click',function(e){
+		e.preventDefault();
+		toggle_checkbox('hide_empty');
+		set_empty_style('hide_empty');
+		return false;
+	});
+</script>
 </h3>
 </div>
 
 </div>
 
-<div style="padding-top:180px;" class="messageList" id="messageList">
-
-<div id="progress" style="text-align:center;position:fixed;top:0;right:0;width:200px;height:180px;z-index:998;background-color:#ffffff;">
+<div id="progress" class="search_progress">
 <div id="search_progress"></div>
-<div id="spinner" style="display:none;"><span id="loader" class="loader"></span></div>
-<div id="stop" style="display:none;padding-top:5px;">
+<div id="spinner" class="search_display_none"><span id="loader" class="loader"></span></div>
+<div id="stop" class="search_display_none search_top5px">
 <h3>
-<input type="checkbox" name="stop_search" id="stop_search" value="stop_search" /><a href="" onclick="el=document.getElementById('stop_search');if(el){if(el.checked){el.checked=false;}else{el.checked=true;}};return false;"><?php echo convertLang2Html($html_stop); ?></a>
-<input type="checkbox" name="pause_search" id="pause_search" value="pause_search" /><a href="" onclick="el=document.getElementById('pause_search');if(el){if(el.checked){el.checked=false;}else{el.checked=true;}};return false;"><?php echo convertLang2Html($html_pause); ?></a>
+<input type="checkbox" name="stop_search" id="stop_search" value="stop_search" /><a id="a_stop_search" href=""><?php echo convertLang2Html($html_stop); ?></a>
+<script type='text/javascript' <?php echo csp_nonce();?>>
+	document.getElementById('a_stop_search').addEventListener('click',function(e){
+		e.preventDefault();
+		el=document.getElementById('stop_search');
+		if(el){if(el.checked){el.checked=false;}else{el.checked=true;}};
+		return false;
+	});
+</script>
+<input type="checkbox" name="pause_search" id="pause_search" value="pause_search" /><a id="a_pause_search" href=""><?php echo convertLang2Html($html_pause); ?></a>
+<script type='text/javascript' <?php echo csp_nonce();?>>
+	document.getElementById('a_pause_search').addEventListener('click',function(e){
+		e.preventDefault();
+		el=document.getElementById('pause_search');
+		if(el){if(el.checked){el.checked=false;}else{el.checked=true;}};
+		return false;
+	});
+</script>
 </h3>
 </div>
 </div>
+
+<div class="search_top180px" id="messageList">
 
 <?php
 //if( isset($_SERVER["NOCC_ALPHA"]) ) {
@@ -296,14 +375,14 @@ if( ! $use_ajax_js ) {
 		}
 		else {
 			$content = '<div>'."\n";;
-			$content = $content . '<h3 style="text-align:center;">'.$folder.'</h3>'."\n";
-			$content = $content . '<div style="text-align:center;">'.convertLang2Html($html_error_occurred).':</div>'."\n";
-			$content = $content . '<div style="text-align:center;"><pre>'.$errorout.'</pre></div>'."\n";
+			$content = $content . '<h3 class="search_center">'.$folder.'</h3>'."\n";
+			$content = $content . '<div class="search_center">'.convertLang2Html($html_error_occurred).':</div>'."\n";
+			$content = $content . '<div class="search_center"><pre>'.$errorout.'</pre></div>'."\n";
 			$content = $content . '<br />'."\n";
-			$content = $content . '<div style="text-align:right;">'."\n";
+			$content = $content . '<div class="search_right">'."\n";
 			$content = $content . '<a href="#top">'.convertLang2Html($html_contact_ruler_top).'</a>'."\n";
 			$content = $content . '</div>'."\n";
-			$content = $content . '<div style="text-align:center;"></div>'."\n";
+			$content = $content . '<div class="search_center"></div>'."\n";
 			$content = $content . '</div>'."\n";
 			echo $content;
 		}
@@ -334,7 +413,7 @@ if( ! $use_ajax_js ) {
 <br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br />
 
 </div>
-<script type="text/javascript">
+<script type="text/javascript" <?php echo csp_nonce();?>>
 <?php
 if( $use_ajax_js && isset($_SESSION['all_folders']) && $_SESSION['all_folders'] == 1 ) {
 	echo 'var folder_list = ['."\n";
@@ -410,7 +489,23 @@ if( $use_ajax_js && isset($_SESSION['all_folders']) && $_SESSION['all_folders'] 
 					.then( response => {
 						el = document.getElementById('next_folder');
 						if(el) {
+							let folder = response['folder'];
 							el.outerHTML = response['result']+'<div id="next_folder"></div>';
+							el2 = document.getElementById('am_'+folder);
+							if(el2) {
+								el2.addEventListener('click',function(e){
+									e.preventDefault();
+									document.getElementById('messageList').innerHTML='';
+									document.body.style.cursor='wait';
+									form=document.getElementById('mail_search');
+									sq=document.getElementById('mail_search_query').value;
+									all_folders=document.getElementById('all_folders');
+									all_folders.checked=false;
+									form.action='search.php?'+'<?php echo NOCC_Session::getUrlGetSession(); ?>'+'&'+'<?php echo NOCC_Session::getUrlQuery(); ?>'+'&search_folder='+folder+'&mail_search_query='+sq;
+									form.submit();
+									return false;
+								});
+							}
 						}
 						elprog = document.getElementById('search_progress');
 						count++;
@@ -496,19 +591,19 @@ else {
 	$folder_count = 1;
 	if( ! $error ) {
 		$content = show_search_folder( $folder, $result_mail_folder, $msq, $folder_count );
-		echo json_encode(['success'=>true,'result'=>$content]);
+		echo json_encode(['success'=>true,'result'=>$content,'folder'=>$folder]);
 	}
 	else {
 		$content = "";
-		$content = $content . '<h3 style="text-align:center;">'.$folder.'</h3>'."\n";
-		$content = $content . '<div style="text-align:center;">'.convertLang2Html($html_error_occurred).':</div>'."\n";
-		$content = $content . '<div style="text-align:center;"><pre>'.$errorout.'</pre></div>'."\n";
+		$content = $content . '<h3 class="search_center">'.$folder.'</h3>'."\n";
+		$content = $content . '<div class="search_center">'.convertLang2Html($html_error_occurred).':</div>'."\n";
+		$content = $content . '<div class="search_center"><pre>'.$errorout.'</pre></div>'."\n";
 		$content = $content . '<br />'."\n";
-		$content = $content . '<div style="text-align:right;">'."\n";
+		$content = $content . '<div class="search_right">'."\n";
 		$content = $content . '<a href="#top">'.convertLang2Html($html_contact_ruler_top).'</a>'."\n";
 		$content = $content . '</div>'."\n";
-		$content = $content . '<div style="text-align:center;"></div>'."\n";
-		echo json_encode(['success'=>false,'result'=>$content]);
+		$content = $content . '<div class="search_center"></div>'."\n";
+		echo json_encode(['success'=>false,'result'=>$content,'folder'=>$folder]);
 	}
 } // if( $ajx_search == 0 ) {} else {
 
@@ -583,199 +678,222 @@ function search_folder($folder,$msq) {
 } // function search_folder($folder,$msq) {
 
 function show_search_folder( $folder, $result_mail_folder, $msq, $folder_count ) {
-		global $pop, $user_prefs, $conf, $use_ajax_js;
-		global $is_imap, $html_from, $html_to, $html_subject, $html_nosubject, $html_date, $html_size, $html_kb, $html_contact_ruler_top, $new_sortdir, $arrow, $html_sort, $html_sort_by, $html_fd_mailcount, $html_search_more;
-		global $start_folder, $max_search_folders_per_page;
+	global $pop, $user_prefs, $conf, $use_ajax_js;
+	global $is_imap, $html_from, $html_to, $html_subject, $html_nosubject, $html_date, $html_size, $html_kb, $html_contact_ruler_top, $new_sortdir, $arrow, $html_sort, $html_sort_by, $html_fd_mailcount, $html_search_more;
+	global $start_folder, $max_search_folders_per_page;
+	global $found_email_counter;
 
-		$mails = $result_mail_folder['mails'];
+	$mails = $result_mail_folder['mails'];
 
-		$class_empty="";
-		if( count($mails) < 1 ) {
-			$class_empty="folder_empty";
+	$class_empty="";
+	if( count($mails) < 1 ) {
+		$class_empty="folder_empty";
+	}
+
+	$script = '';
+
+	$content = '<div class="'.$class_empty.'">'."\n";
+	$content = $content.'<h3 class="search_center">'.$folder.' ('.$result_mail_folder['found'].'/'.$result_mail_folder['num_msg'].')</h3>';
+	if (count($mails) < 1) {
+		// nothing found
+		$content = $content.'<div class="search_center">'.i18n_message($html_fd_mailcount,0).'</div>';
+	} else {
+
+		$content = $content.'<table id="inboxTable">'."\n";
+		$content = $content.'<tr>'."\n";
+		$content = $content.'<th class="column0"></th>'."\n";
+
+		foreach ($conf->column_order as $column) { //For all columns...
+			switch ($column) {
+				case '1': $column_title = $html_from; break;
+				case '2': $column_title = $html_to; break;
+				case '3': $column_title = $html_subject; break;
+				case '4': $column_title = $html_date; break;
+				case '5': $column_title = $html_size; break;
+				case '6': $column_title = ''; break;
+				case '7': $column_title = ''; break;
+				case '8': $column_title = ''; break;
+				case '9': $column_title = ''; break;
+				case '10': $column_title = ''; break;
+				case '11': $column_title = ''; break;
+			}
+			$content = $content.'<th class="column'.$column;
+			if ($_SESSION['nocc_sort'] == $column) {
+				$content = $content.' sorted';
+			}
+			$content = $content.'">';
+			if ($column_title != '') { //If we have a column title...
+				$content = $content.'<a href="?'.NOCC_Session::getUrlGetSession().'&mail_search_query='.$msq.'&search_folder='.$folder.'&sort='.$column.'&sortdir='.$new_sortdir.'">'.$column_title.'</a>';
+				if ($_SESSION['nocc_sort'] == $column) {
+					$content = $content.'&nbsp;';
+					$content = $content.'<a href="action.php?'.NOCC_Session::getUrlGetSession().'&mail_search_query='.$msq.'&search_folder='.$folder.'&sort='.$column.'&sortdir='.$new_sortdir.'">';
+					$content = $content.'  <img src="themes/'.$_SESSION['nocc_theme'].'/img/'.$arrow.'.png" class="sort" alt="'.$html_sort.'" title="'.$html_sort_by.' '.$column_title.'" />';
+					$content = $content.'</a>';
+				}
+			}
+			else { //If we NOT have a column title...
+				if ($column == '8') { //If "Priority Text" column...
+					$content = $content.$html_priority;
+				}
+				elseif ($column == '9') { //If "Priority Number" column...
+					$content = $content.'<span title="'.$html_priority.'">!</span>';
+				}
+				elseif ($column == '10') { //If "Flagged" column...
+					$content = $content.'<span title="'.$html_flagged.'">*</span>';
+				}
+				elseif ($column == '11') { //If "SPAM" column...
+					$content = $content.$html_spam;
+				}
+			}
+			$content = $content.'</th>';
 		}
 
-		$content = '<div class="'.$class_empty.'">'."\n";
-		$content = $content.'<h3 style="text-align:center;">'.$folder.' ('.$result_mail_folder['found'].'/'.$result_mail_folder['num_msg'].')</h3>';
-		if (count($mails) < 1) {
-			// nothing found
-			$content = $content.'<div style="text-align:center;">'.i18n_message($html_fd_mailcount,0).'</div>';
-		} else {
+		$content = $content.'</tr>'."\n";
 
-			$content = $content.'<table id="inboxTable">'."\n";
-			$content = $content.'<tr>'."\n";
-			$content = $content.'<th class="column0"></th>'."\n";
-
-			foreach ($conf->column_order as $column) { //For all columns...
-				switch ($column) {
-					case '1': $column_title = $html_from; break;
-					case '2': $column_title = $html_to; break;
-					case '3': $column_title = $html_subject; break;
-					case '4': $column_title = $html_date; break;
-					case '5': $column_title = $html_size; break;
-					case '6': $column_title = ''; break;
-					case '7': $column_title = ''; break;
-					case '8': $column_title = ''; break;
-					case '9': $column_title = ''; break;
-					case '10': $column_title = ''; break;
-					case '11': $column_title = ''; break;
+		// there are messages, we display
+		while ($tmp = array_shift($mails)) {
+			//require './html/html_inbox.php';
+			$even_odd_class = ($tmp['index'] % 2) ? 'even' : 'odd';
+			$new_class = '';
+			if ($_SESSION['ucb_pop_server'] || $is_imap ) {
+				if ($tmp['new'] == true) {
+					$new_class = ' new';
 				}
-				$content = $content.'<th class="column'.$column;
+			}
+			$spam_class = '';
+			if ($tmp['spam'] == true) { 
+				$spam_class = ' spam'.ucfirst($even_odd_class);
+			}
+			$content = $content.'<tr class="'.$even_odd_class.$new_class.$spam_class.'">';
+			$content = $content.'<td class="column0">';
+			$content = $content.'</td>';
+			foreach ($conf->column_order as $column) {
+				$content = $content . '<td class="column'.$column;
 				if ($_SESSION['nocc_sort'] == $column) {
 					$content = $content.' sorted';
 				}
 				$content = $content.'">';
-				if ($column_title != '') { //If we have a column title...
-					$content = $content.'<a href="?'.NOCC_Session::getUrlGetSession().'&mail_search_query='.$msq.'&sort='.$column.'&amp;sortdir='.$new_sortdir.'">'.$column_title.'</a>';
-					if ($_SESSION['nocc_sort'] == $column) {
-						$content = $content.'&nbsp;';
-						$content = $content.'<a href="action.php?'.NOCC_Session::getUrlGetSession().'&mail_search_query='.$msq.'&sort='.$column.'&amp;sortdir='.$new_sortdir.'">';
-						$content = $content.'  <img src="themes/'.$_SESSION['nocc_theme'].'/img/'.$arrow.'.png" class="sort" alt="'.$html_sort.'" title="'.$html_sort_by.' '.$column_title.'" />';
-						$content = $content.'</a>';
-					}
+				$found_email_counter++;
+				$content = $content.'<a id="fm_'.$folder.'_'.$found_email_counter.'" href="" >';
+				    switch ($column) {
+					case '1': //From...
+						$content = $content.convertMailData2Html(display_address($tmp['from']), 55).'&nbsp;';
+						break;
+					case '2': //To...
+						$content = $content.convertMailData2Html(display_address($tmp['to']), 55);
+						break;
+					case '3': //Subject...
+						if( $tmp['subject'] ) {
+							$content = $content.convertMailData2Html($tmp['subject'], 55);
+						}
+						else {
+							$content = $content.$html_nosubject;
+						}
+						break;
+					case '4': //Date...
+						$content = $content.$tmp['date'].'&nbsp;'.$tmp['time'];
+						break;
+					case '5': //Size...
+						$content = $content.$tmp['size'].$html_kb;
+						break;
+					case '6': //Read/Unread...
+						if ($tmp['new'] == true) { //if unread...
+							$content = $content.'<img src="themes/'.$_SESSION['nocc_theme'].'/img/new.png" alt="" />';
+						}
+						else { //if read...
+							$content = $content.'&nbsp;';
+						}
+						break;
+					case '7': //Attachment...
+						if ($tmp['attach'] == true) { //if has attachments...
+							$content = $content.'<img src="themes/'.$_SESSION['nocc_theme'].'/img/attach.png" alt="" />';
+						}
+						else { //if NOT has attachments...
+							$content = $content.'&nbsp;';
+						}
+						break;
+					case '8': //Priority Text...
+						$content = $content.$tmp['priority_text'];
+						break;
+					case '9': //Priority Number...
+						$content = $content.'<span title="'.$html_priority_label.' '.$tmp['priority_text'].'">'.$tmp['priority'].'</span>';
+						break;
+					case '10': //Flagged...
+						if ($tmp['flagged']) {
+							$content = $content.'<span title="'.$html_flagged.'">*</span>';
+						}
+						break;
+					case '11': //SPAM...
+						if ($tmp['spam']) {
+							$content = $content.$html_spam;
+						}
+						break;
 				}
-				else { //If we NOT have a column title...
-					if ($column == '8') { //If "Priority Text" column...
-						$content = $content.$html_priority;
-					}
-					elseif ($column == '9') { //If "Priority Number" column...
-						$content = $content.'<span title="'.$html_priority.'">!</span>';
-					}
-					elseif ($column == '10') { //If "Flagged" column...
-						$content = $content.'<span title="'.$html_flagged.'">*</span>';
-					}
-					elseif ($column == '11') { //If "SPAM" column...
-						$content = $content.$html_spam;
-					}
-				}
-				$content = $content.'</th>';
-			}
-
-			$content = $content.'</tr>'."\n";
-
-			// there are messages, we display
-			while ($tmp = array_shift($mails)) {
-				//require './html/html_inbox.php';
-				$even_odd_class = ($tmp['index'] % 2) ? 'even' : 'odd';
-				$new_class = '';
-				if ($_SESSION['ucb_pop_server'] || $is_imap ) {
-					if ($tmp['new'] == true) {
-						$new_class = ' new';
-					}
-				}
-				$spam_class = '';
-				if ($tmp['spam'] == true) { 
-					$spam_class = ' spam'.ucfirst($even_odd_class);
-				}
-				$content = $content.'<tr class="'.$even_odd_class.$new_class.$spam_class.'">';
-				$content = $content.'<td class="column0">';
+				$content = $content.'</a>';
+				$script = $script . "<script type='text/javascript' ".csp_nonce().">\n";
+				$script = $script . "document.getElementById('fm_".$folder."_".$found_email_counter."').addEventListener('click',function(e){\n";
+				$script = $script . "e.preventDefault();\n";
+				$script = $script . "window.opener.location.href='action.php?".NOCC_Session::getUrlGetSession()."&action=aff_mail&mail=".$tmp['number']."&verbose=0&mail_search_query=".$msq."&folder=".$folder."';return false;\n";
+				$script = $script . "});\n";
+				$script = $script . "</script>\n";
 				$content = $content.'</td>';
-				foreach ($conf->column_order as $column) {
-					$content = $content . '<td class="column'.$column;
-					if ($_SESSION['nocc_sort'] == $column) {
-						$content = $content.' sorted';
-					}
-					$content = $content.'">';
-					$content = $content.'<a href="" ';
-					$content = $content.' onclick="window.opener.location.href=\'action.php?'.NOCC_Session::getUrlGetSession().'&action=aff_mail&amp;mail='.$tmp['number'].'&amp;verbose=0&amp;mail_search_query='.$msq.'&folder='.$folder.'\';return false;"';
-					$content = $content.'">';
-					    switch ($column) {
-						case '1': //From...
-							$content = $content.convertMailData2Html(display_address($tmp['from']), 55).'&nbsp;';
-							break;
-						case '2': //To...
-							$content = $content.convertMailData2Html(display_address($tmp['to']), 55);
-							break;
-						case '3': //Subject...
-							if( $tmp['subject'] ) {
-								$content = $content.convertMailData2Html($tmp['subject'], 55);
-							}
-							else {
-								$content = $content.$html_nosubject;
-							}
-							break;
-						case '4': //Date...
-							$content = $content.$tmp['date'].'&nbsp;'.$tmp['time'];
-							break;
-						case '5': //Size...
-							$content = $content.$tmp['size'].$html_kb;
-							break;
-						case '6': //Read/Unread...
-							if ($tmp['new'] == true) { //if unread...
-								$content = $content.'<img src="themes/'.$_SESSION['nocc_theme'].'/img/new.png" alt="" />';
-							}
-							else { //if read...
-								$content = $content.'&nbsp;';
-							}
-							break;
-						case '7': //Attachment...
-							if ($tmp['attach'] == true) { //if has attachments...
-								$content = $content.'<img src="themes/'.$_SESSION['nocc_theme'].'/img/attach.png" alt="" />';
-							}
-							else { //if NOT has attachments...
-								$content = $content.'&nbsp;';
-							}
-							break;
-						case '8': //Priority Text...
-							$content = $content.$tmp['priority_text'];
-							break;
-						case '9': //Priority Number...
-							$content = $content.'<span title="'.$html_priority_label.' '.$tmp['priority_text'].'">'.$tmp['priority'].'</span>';
-							break;
-						case '10': //Flagged...
-							if ($tmp['flagged']) {
-								$content = $content.'<span title="'.$html_flagged.'">*</span>';
-							}
-							break;
-						case '11': //SPAM...
-							if ($tmp['spam']) {
-								$content = $content.$html_spam;
-							}
-							break;
-					}
-					$content = $content.'</a>';
-					$content = $content.'</td>';
-				}
-				$content = $content.'</tr>';
 			}
+			$content = $content.'</tr>';
 		}
+	}
 
-		$content = $content . '</table>'."\n";
+	$content = $content . '</table>'."\n";
+	$content = $content . $script;
 
-		if( $result_mail_folder['more'] ) {
-			$content = $content.'<br />';
-			$content = $content.'<div style="text-align:center;">'."\n";
-			$content = $content.'<a href="" onclick="document.getElementById(\'messageList\').innerHTML=\'\';document.body.style.cursor=\'wait\';form=document.getElementById(\'mail_search\');sq=document.getElementById(\'mail_search_query\').value;all_folders=document.getElementById(\'all_folders\');all_folders.checked=false;form.action=\'search.php?'.NOCC_Session::getUrlGetSession().'&'.NOCC_Session::getUrlQuery().'&search_folder='.$folder.'&mail_search_query=\'+sq;form.submit();return false;" target="_self" >'."\n";
-			$content = $content.'<h3>'.convertLang2Html($html_search_more).'</h3>'."\n";
-			$content = $content.'</a>'."\n";
-			$content = $content.'</div>'."\n";
-		}
-
+	if( $result_mail_folder['more'] ) {
 		$content = $content.'<br />';
-		$content = $content.'<div style="text-align:right;">'."\n";
-		$content = $content.'<a href="#top">'.convertLang2Html($html_contact_ruler_top).'</a>'."\n";
+		$content = $content.'<div class="search_center">'."\n";
+		$content = $content.'<a id="am_'.$folder.'" href="" target="_self">'."\n";
+		$content = $content.'<h3>'.convertLang2Html($html_search_more).'</h3>'."\n";
+		$content = $content.'</a>'."\n";
 		$content = $content.'</div>'."\n";
-		$content = $content.'<div style="text-align:center;">'."\n";
-		if( ! $use_ajax_js && isset($_SESSION['all_folders']) && $_SESSION['all_folders'] == 1 ) {
-			$index = 0;
-			while( $index < $folder_count ) {
-				$to_folder = $index+$max_search_folders_per_page;
-				if( $to_folder >= $folder_count ) {
-					$to_folder = $folder_count;
-				}
-				if( $index+1 < $start_folder || $index+1 >= $start_folder+$max_search_folders_per_page ) {
-					$content = $content.'<a href="" onclick="document.getElementById(\'messageList\').innerHTML=\'\';document.body.style.cursor = \'wait\';start_folder=document.getElementById(\'start_folder\');start_folder.value='.($index+1).';form=document.getElementById(\'mail_search\');sq=document.getElementById(\'mail_search_query\').value;form.action=\'search.php?'.NOCC_Session::getUrlGetSession().'&'.NOCC_Session::getUrlQuery().'&mail_search_query=\'+sq;form.submit();return false;" target="_self">'."\n";
-				}
-				$content = $content.''.($index+1).'-'.$to_folder.''."\n";
-				if( $index+1 < $start_folder || $index+1 >= $start_folder+$max_search_folders_per_page ) {
-					$content = $content.'</a>'."\n";
-				}
-				$index+=$max_search_folders_per_page;
-			}
-		}
-		$content = $content.'</div>'."\n";
+	}
 
-		$content = $content."</div>"."\n";
-		return $content;
+	$content = $content.'<br />';
+	$content = $content.'<div class="search_right">'."\n";
+	$content = $content.'<a href="#top">'.convertLang2Html($html_contact_ruler_top).'</a>'."\n";
+	$content = $content.'</div>'."\n";
+	$content = $content.'<div class="search_center">'."\n";
+	if( ! $use_ajax_js && isset($_SESSION['all_folders']) && $_SESSION['all_folders'] == 1 ) {
+		$index = 0;
+		while( $index < $folder_count ) {
+			$to_folder = $index+$max_search_folders_per_page;
+			if( $to_folder >= $folder_count ) {
+				$to_folder = $folder_count;
+			}
+			if( $index+1 < $start_folder || $index+1 >= $start_folder+$max_search_folders_per_page ) {
+				$content = $content.'<a id="a_noajx_'.$index.'" href="" target="_self">'."\n";
+			}
+			$content = $content.''.($index+1).'-'.$to_folder.''."\n";
+			if( $index+1 < $start_folder || $index+1 >= $start_folder+$max_search_folders_per_page ) {
+				$content = $content.'</a>'."\n";
+			}
+			$content = $content."<script type='text/javascript' ".csp_nonce().">\n";
+			$content = $content."document.getElementById('a_noajx_".$index."').addEventListener('click',function(e){\n";
+			$content = $content."e.preventDefault();\n";
+			$content = $content."document.getElementById('messageList').innerHTML='';\n";
+			$content = $content."document.body.style.cursor='wait';\n";
+			$content = $content."start_folder=document.getElementById('start_folder');\n";
+			$content = $content."start_folder.value=".($index+1).";\n";
+			$content = $content."form=document.getElementById('mail_search');\n";
+			$content = $content."sq=document.getElementById('mail_search_query').value;\n";
+			$content = $content."form.action='search.php?".NOCC_Session::getUrlGetSession()."&".NOCC_Session::getUrlQuery()."&mail_search_query='+sq;\n";
+			$content = $content."form.submit();\n";
+			$content = $content."return false;\n";
+			$content = $content."});\n";
+			$content = $content."</script>\n";
+			$index+=$max_search_folders_per_page;
+		}
+	}
+	$content = $content.'</div>'."\n";
+
+	$content = $content."</div>"."\n";
+	return $content;
 } // function show_search_folder( $folder, $msq ) {
 
 ?>

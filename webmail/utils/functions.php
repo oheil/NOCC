@@ -1425,6 +1425,34 @@ function highlight_search($data) {
 }
 
 /**
+ * send the CSP (Content Security Policy) header
+ */
+function csp_send_header() {
+	global $conf;
+	if( isset($conf->csp_nonce) ) {
+		$allow = '';
+		if( isset($conf->ckeditor5) && $conf->ckeditor5 ) {
+			$allow = ' https://cdn.ckeditor.com';
+		}
+		$policy = "default-src 'none'; "
+			. "script-src 'nonce-{$conf->csp_nonce}' 'strict-dynamic' https: 'unsafe-inline'; "
+			. "style-src 'nonce-{$conf->csp_nonce}' 'unsafe-inline'; "
+			. "img-src 'self' data:; "
+			. "font-src 'self'; "
+			. "connect-src 'self'".$allow."; "
+			. "media-src 'self'; "
+			. "object-src 'none'; "
+			. "frame-src 'none'; "
+			. "base-uri 'none'; "
+			. "form-action 'self'; "
+			. "frame-ancestors 'none'; "
+			. "upgrade-insecure-requests;";
+		header("Content-Security-Policy: $policy");
+		return;
+	}
+}
+
+/**
  * return the csp nonce string or empty if none
  * @return string
  */
@@ -1533,6 +1561,7 @@ function is_state_changing() {
 		(
 			isset($_REQUEST['sname']) && $current_script == 'search.php' && (
 				( isset($_REQUEST['mail_search_query']) && count($_REQUEST) == 2 ) ||
+				( isset($_REQUEST['mail_search_query']) && isset($_REQUEST['search_folder']) && isset($_REQUEST['sort']) && isset($_REQUEST['sortdir']) && count($_REQUEST) == 5 ) ||
 				( isset($_REQUEST['ajx']) && count($_REQUEST) == 2 ) ||
 				false
 			)
